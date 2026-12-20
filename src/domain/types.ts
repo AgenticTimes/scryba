@@ -18,8 +18,8 @@ export type ModelId = "tiny" | "base" | "small";
 export interface DecodedAudio {
   /** 单声道浮点采样,-1.0 ~ 1.0;长度 = durationSec × 16000 */
   pcm: Float32Array;
-  /** 恒为 16000(由解码模块的重采样规则保证,见 T5) */
-  sampleRate: 16000;
+  /** T4 直通阶段如实返回真实采样率;T5 重采样落地后恒为 16000(届时收窄回字面量) */
+  sampleRate: number;
   /** 音频秒数;与 pcm.length / sampleRate 一致 */
   durationSec: number;
 }

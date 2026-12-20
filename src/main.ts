@@ -1,6 +1,6 @@
 // scryba — 端到端 stub 管线(vanilla DOM + 手写状态机)
 // 状态机:idle → decoding → loading-model → transcribing → done / error
-import { StubDecoder } from "./adapters/stubs/StubDecoder";
+import { BrowserDecoder } from "./adapters/BrowserDecoder";
 import { StubExporter } from "./adapters/stubs/StubExporter";
 import { StubTranscriber } from "./adapters/stubs/StubTranscriber";
 import { createDropZone } from "./components/DropZone";
@@ -9,9 +9,7 @@ import { createTranscriptPanel } from "./components/TranscriptPanel";
 
 type State = "idle" | "decoding" | "loading-model" | "transcribing" | "done" | "error";
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-const decoder = new StubDecoder();
+const decoder = new BrowserDecoder();
 const transcriber = new StubTranscriber();
 const exporter = new StubExporter();
 
@@ -47,7 +45,7 @@ errorEl.hidden = true;
 
 const footer = document.createElement("footer");
 footer.className = "footer";
-footer.textContent = "T3 stub pipeline · real engine lands in T6–T9";
+footer.textContent = "T4 real decode · stub engine until T6–T9";
 
 app.classList.add("page");
 app.append(title, tagline, statusEl, dropzone, panel.el, exportBar.el, errorEl, footer);
@@ -65,8 +63,7 @@ async function handleFile(file: File): Promise<void> {
 
   try {
     setState("decoding");
-    await sleep(400); // stub:模拟解码耗时,便于人工观察各状态
-    const audio = await decoder.decode(file);
+    const audio = await decoder.decode(file); // 真实解码,耗时即真实解码延迟
 
     setState("loading-model");
     await transcriber.load("tiny", (ratio) => panel.showProgress(ratio));

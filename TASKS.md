@@ -88,7 +88,7 @@ Modify: `src/main.ts`(手写状态机 + 直接 DOM)
 
 ## 阶段 1:解码模块(先流程,后领域规则)
 
-### Task 4: 真实文件接入(解码流程,重采样仍 stub)
+### Task 4: 真实文件接入(解码流程,重采样仍 stub)⏳ 代码完成,待浏览器手工验收
 **Files:** Create: `src/adapters/BrowserDecoder.ts`(implements DecoderPort)
 Modify: `src/main.ts`(换掉 StubDecoder)
 **Interfaces:** Consumes: Task1 DecoderPort;Produces: BrowserDecoder(file)→DecodedAudio
