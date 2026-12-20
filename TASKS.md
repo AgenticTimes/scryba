@@ -154,10 +154,10 @@ Modify: `src/adapters/TransformersTranscriber.ts`
 
 ## 阶段 4:导出(先流程,后领域规则)
 
-### Task 10: TXT 导出真实化
+### Task 10: TXT 导出真实化✅
 **Files:** Modify: `src/adapters/RealExporter.ts`(新建,implements ExporterPort,先只实现 toTxt)
 Modify: `src/main.ts`
-- [ ] toTxt:标题行 + 逐段时间戳 + 文本;Blob 下载;剪贴板复制
+- [x] toTxt:标题行 + 逐段时间戳 + 文本;Blob 下载;剪贴板复制
 - **验收:** 真转写结果复制/下载,打开 txt 内容与面板一致
 - **Commit:** `feat(export): T10 TXT 导出与剪贴板`
 

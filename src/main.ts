@@ -1,7 +1,7 @@
 // scryba — 端到端 stub 管线(vanilla DOM + 手写状态机)
 // 状态机:idle → decoding → loading-model → transcribing → done / error
 import { BrowserDecoder } from "./adapters/BrowserDecoder";
-import { StubExporter } from "./adapters/stubs/StubExporter";
+import { RealExporter } from "./adapters/RealExporter";
 import { TransformersTranscriber } from "./adapters/TransformersTranscriber";
 import { detectDeviceCapability, parseModelOverride, pickModel } from "./domain/ModelLadder";
 import type { ModelId } from "./domain/types";
@@ -16,7 +16,7 @@ const decoder = new BrowserDecoder({
   mobile: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),
 });
 const transcriber = new TransformersTranscriber();
-const exporter = new StubExporter();
+const exporter = new RealExporter();
 
 const app = document.querySelector<HTMLDivElement>("#app");
 
