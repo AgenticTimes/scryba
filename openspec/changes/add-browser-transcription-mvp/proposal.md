@@ -6,7 +6,7 @@
 
 ## What Changes
 
-- 新增纯前端转写工具站 scryba.ai(Vite+React+TS 静态 SPA,零自有后端),免费档音频永不上传、无账号、无限次
+- 新增纯前端转写工具站 scryba.dev(Vite+TypeScript 静态 SPA,无 UI 框架,零自有后端),免费档音频永不上传、无账号、无限次
 - 新增浏览器内推理引擎接入(transformers.js v3,WebGPU/WASM 自适应,模型 42-250MB 按设备分档)
 - 新增五场景转写入口页:时间戳 / 访谈 / m4a / wav / mp4(V1.0 含骨架,mp4 抽音频在 V1.1)
 - 新增诚实基准页 /benchmarks/:速度、WER、竞品限制三张数据表(含对自己不利的数字)

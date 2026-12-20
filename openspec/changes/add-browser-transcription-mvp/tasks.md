@@ -5,8 +5,9 @@
 
 ## 1. Stub 端到端打通(假数据流过全流程)
 
-- [x] 1.1 仓库脚手架:Vite+React18+TS+Tailwind+vitest;GH Actions 部署 GH Pages;首页占位(拖入区空壳)。验证:dev/build/Actions 三绿。`chore(app): T0`
-- [ ] 1.2 领域契约:src/domain/{types,ports}.ts — DecodedAudio/Segment/Transcript + DecoderPort/TranscriberPort/ExporterPort 接口与业务注释,tsc 零错误、无实现。`feat(domain): T1`
+- [x] 1.1 仓库脚手架:Vite+React18+TS+Tailwind+vitest;GH Actions 部署 GH Pages;首页占位(拖入区空壳)。验证:dev/build/Actions 三绿。`chore(app): T0`(初版 React,由 1.1b 迁移至 vanilla)
+- [ ] 1.1b 去框架化迁移:移除 React/Tailwind,入口改 index.html+main.ts,手写状态机+直接 DOM,原生 CSS 单文件(细则见仓库 TASKS.md T0.5)。验证:三绿,依赖与源码零 react/tailwind 残留。`refactor(app): T0.5`
+- [x] 1.2 领域契约:src/domain/{types,ports}.ts — DecodedAudio/Segment/Transcript + DecoderPort/TranscriberPort/ExporterPort 接口与业务注释,tsc 零错误、无实现。`feat(domain): T1`
 - [ ] 1.3 Stub 端口:正弦波 StubDecoder / canned 3 段 StubTranscriber / 纯函数 StubExporter(txt),各配 1 个契约测试。验证:vitest 绿。`test(adapters): T2`
 - [ ] 1.4 端到端 UI:DropZone→解码→转写(进度条)→文字稿面板→下载 txt,状态机 idle/decoding/loading-model/transcribing/done/error。验证:拖任意文件出 3 段假文字稿并可下载。`feat(app): T3`
 

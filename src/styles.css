@@ -1,0 +1,81 @@
+/* scryba 全局样式:语义 class + CSS 变量(无框架,单文件) */
+
+:root {
+  --bg: #020617; /* slate-950 */
+  --text: #f1f5f9; /* slate-100 */
+  --text-muted: #94a3b8; /* slate-400 */
+  --text-faint: #475569; /* slate-600 */
+  --accent: #818cf8; /* indigo-400 */
+  --border: #334155; /* slate-700 */
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+}
+
+.title {
+  font-size: 2.25rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.5rem;
+}
+
+.title-accent {
+  color: var(--accent);
+}
+
+.tagline {
+  color: var(--text-muted);
+  margin-bottom: 2.5rem;
+}
+
+.dropzone {
+  width: 100%;
+  max-width: 36rem;
+  height: 12rem;
+  border: 2px dashed var(--border);
+  border-radius: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.dropzone:hover {
+  border-color: var(--accent);
+}
+
+.dropzone-primary {
+  color: #cbd5e1; /* slate-300 */
+}
+
+.dropzone-hint {
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}
+
+.footer {
+  margin-top: 2.5rem;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+}

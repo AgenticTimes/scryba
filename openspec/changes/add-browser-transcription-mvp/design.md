@@ -28,7 +28,7 @@ transformers.js pipeline 自带 `chunk_length_s=30 / stride_length_s=5` 的时�
 WebGPU 桌面→base q8,其余→tiny q8,移动→tiny;模型 revision 与库版本同时 pin,基准数据才可比。OOM 错误自动降档一次。
 
 ### D4: UI 自研而非复用 whisper-web
-whisper-web 无开源许可(GitHub 标 Other、无 LICENSE 文件、无元数据声明),代码复制有法律风险;且其 demo 布局与"工具即首页+数据表"的产品形态差异大。仅作接线方式参考。栈:Vite+React18+TS+Tailwind(纯 SPA,适配 GH Pages)。
+whisper-web 无开源许可(GitHub 标 Other、无 LICENSE 文件、无元数据声明),代码复制有法律风险;且其 demo 布局与"工具即首页+数据表"的产品形态差异大。仅作接线方式参考。栈:Vite+TypeScript,无 UI 框架——UI 仅 4 个区域+5 个状态,手写状态机+直接 DOM 最直观可审计、产物零框架运行时;原生 CSS 单文件;长尾页用静态 HTML(无客户端路由),适配 GH Pages。
 
 ### D5: 模型文件走 HuggingFace CDN,不放仓库
 仓库只存代码;模型 42-250MB 由 HF CDN 分发,Cache API 持久化。已知限制:中国大陆直连不可达——镜像(R2/jsDelivr)列入 backlog,触发信号为大陆用户占比显著。

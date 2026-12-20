@@ -4,13 +4,13 @@
 > 领域逻辑任务先写失败测试(vitest),UI 任务以浏览器手工验收为准。
 > 推荐:superpowers:executing-plans 逐任务执行。
 
-**Goal:** scryba.ai — 拖入音频 → 浏览器本地转写 → 导出文字稿,数据永不出设备。
+**Goal:** scryba.dev — 拖入音频 → 浏览器本地转写 → 导出文字稿,数据永不出设备。
 
-**Architecture:** 纯前端 SPA(Vite),推理引擎 transformers.js v3(Web Worker 内),
+**Architecture:** 纯前端静态 SPA(Vite,**无 UI 框架**:vanilla DOM + 手写状态机),推理引擎 transformers.js v3(Web Worker 内),
 端口-适配器架构:DecoderPort / TranscriberPort / ExporterPort 三个领域端口,
 先以 Stub 实现端到端打通,再逐模块换真实实现。
 
-**Tech Stack:** Vite + React 18 + TypeScript + Tailwind + vitest + @huggingface/transformers v3
+**Tech Stack:** Vite + TypeScript(无 UI 框架)+ 原生 CSS + vitest + @huggingface/transformers v3
 (GitHub Pages 托管,模型走 HuggingFace CDN)
 
 **Spec:** 本对话已验证的结论(需求/趋势/竞品/性能实测)沉淀于本文件 Global Constraints;
@@ -30,16 +30,25 @@
 
 ## 阶段 0:Stub 端到端打通(先让假数据流过全流程)
 
-### Task 0: 仓库脚手架 ✅
+### Task 0: 仓库脚手架 ✅(初版含 React/Tailwind,由 T0.5 去框架化)
 **Files:** Create: `package.json` `index.html` `src/main.tsx` `src/App.tsx` `src/index.css`
 `vitest.config.ts` `.github/workflows/deploy.yml` `CNAME`
-- [ ] Vite+React18+TS+Tailwind 脚手架,vitest 就绪
-- [ ] 首页占位:标题 "scryba — private transcription" + 拖入区空壳
-- [ ] GH Actions:main 分支 build → 部署 GH Pages;CNAME=scryba.ai
+- [x] Vite+React18+TS+Tailwind 脚手架,vitest 就绪
+- [x] 首页占位:标题 "scryba — private transcription" + 拖入区空壳
+- [x] GH Actions:main 分支 build → 部署 GH Pages;CNAME=scryba.dev
 - **验收:** `npm run dev` 打开 localhost:5173 见占位页;`npm run build` 产出 dist;Actions 绿
 - **Commit:** `chore(app): T0 脚手架与 GH Pages 部署流水线`
 
-### Task 1: 领域模型契约(types + 端口接口,只有类型没有实现)
+### Task 0.5: 去框架化迁移(React/Tailwind → vanilla TS)✅
+**Files:** Delete: `src/App.tsx` `src/main.tsx` `src/index.css` `tailwind.config.js` `postcss.config.js`
+Create: `src/main.ts` `src/styles.css` Modify: `index.html`(入口改 `/src/main.ts`) `package.json` `vite.config.ts`(移除 react 插件)
+- [x] package.json 移除 react/react-dom/@types/react*/@vitejs/plugin-react/tailwind/postcss/autoprefixer,重新 `npm install`
+- [x] main.ts 直接渲染占位页(标题+拖入区);Tailwind → 单文件 styles.css(语义 class + CSS 变量)
+- [x] dev/build/test 三绿,产物零框架运行时
+- **验收:** `grep -riE "react|tailwind" package.json src/ index.html vite.config.ts` 零结果;首页外观与 T0 一致
+- **Commit:** `refactor(app): T0.5 去框架化,vanilla TS + 原生 CSS`
+
+### Task 1: 领域模型契约(types + 端口接口,只有类型没有实现)✅
 **Files:** Create: `src/domain/types.ts` `src/domain/ports.ts`
 **Interfaces(Produces,后续任务依赖这些签名):**
 ```ts
@@ -51,12 +60,12 @@ interface TranscriberPort { load(model: ModelId, onProgress?: (p:number)=>void):
                             transcribe(audio: DecodedAudio, onSegment?: (s:Segment)=>void): Promise<Transcript> }
 interface ExporterPort { toTxt(t: Transcript): string; toSrt(t: Transcript): string; toVtt(t: Transcript): string }
 ```
-- [ ] 类型 + 端口 + 每个类型的业务注释(mock 领域建模:字段为何存在)
-- [ ] `tsc --noEmit` 通过
+- [x] 类型 + 端口 + 每个类型的业务注释(mock 领域建模:字段为何存在)
+- [x] `tsc --noEmit` 通过
 - **验收:** `npm run tsc` 零错误;文件内无任何实现代码
 - **Commit:** `feat(domain): T1 领域契约与三个端口接口`
 
-### Task 2: Stub 端口实现(契约的第一批实现)
+### Task 2: Stub 端口实现(契约的第一批实现)⬅ 下一个执行
 **Files:** Create: `src/adapters/stubs/StubDecoder.ts` `StubTranscriber.ts` `StubExporter.ts`
 Test: `src/adapters/stubs/*.test.ts`
 - [ ] StubDecoder:任意 File → 3 秒 440Hz 正弦波 PCM(16000Hz)
@@ -67,8 +76,8 @@ Test: `src/adapters/stubs/*.test.ts`
 - **Commit:** `test(adapters): T2 三个 Stub 端口实现与契约测试`
 
 ### Task 3: 端到端打通(全部走 Stub)
-**Files:** Create: `src/components/DropZone.tsx` `src/components/TranscriptPanel.tsx` `src/components/ExportBar.tsx`
-Modify: `src/App.tsx`
+**Files:** Create: `src/components/DropZone.ts` `src/components/TranscriptPanel.ts` `src/components/ExportBar.ts`
+Modify: `src/main.ts`(手写状态机 + 直接 DOM)
 - [ ] DropZone(拖拽+点击)→ StubDecoder → StubTranscriber(进度条)→ TranscriptPanel → ExportBar(下载 txt)
 - [ ] 状态机: idle → decoding → loading-model → transcribing → done / error
 - **验收(浏览器):** 拖入任意文件 → 3 秒后出现 3 段文字稿 → 点下载得到合法 txt;
@@ -81,7 +90,7 @@ Modify: `src/App.tsx`
 
 ### Task 4: 真实文件接入(解码流程,重采样仍 stub)
 **Files:** Create: `src/adapters/BrowserDecoder.ts`(implements DecoderPort)
-Modify: `src/App.tsx`(换掉 StubDecoder)
+Modify: `src/main.ts`(换掉 StubDecoder)
 **Interfaces:** Consumes: Task1 DecoderPort;Produces: BrowserDecoder(file)→DecodedAudio
 - [ ] decodeAudioData 真实解码(任意声道)→ 时长真实;重采样暂为直通(采样率如实返回)
 - [ ] spike 记录:m4a 在 Chrome/Safari 的解码结果写入 `docs/spikes/m4a-decode.md`
@@ -103,8 +112,8 @@ Modify: `src/adapters/BrowserDecoder.ts`
 ## 阶段 2:模型管理(先流程,后规则)
 
 ### Task 6: 模型加载流程(选择 stub 固定 tiny,下载/缓存真实)
-**Files:** Create: `src/adapters/TransformersTranscriber.ts` `src/components/ModelStatus.tsx`
-Modify: `src/App.tsx`(StubTranscriber → TransformersTranscriber)
+**Files:** Create: `src/adapters/TransformersTranscriber.ts` `src/components/ModelStatus.ts`
+Modify: `src/main.ts`(StubTranscriber → TransformersTranscriber)
 **Interfaces:** Produces: TransformersTranscriber implements TranscriberPort(内部 worker 化留 T8)
 - [ ] transformers.js v3 pipeline(ASR)加载 `Xenova/whisper-tiny`(q8),版本 pin
 - [ ] 下载进度回调 → ModelStatus 组件真实进度条;Cache API 命中显示"已就绪"
@@ -147,7 +156,7 @@ Modify: `src/adapters/TransformersTranscriber.ts`
 
 ### Task 10: TXT 导出真实化
 **Files:** Modify: `src/adapters/RealExporter.ts`(新建,implements ExporterPort,先只实现 toTxt)
-Modify: `src/App.tsx`
+Modify: `src/main.ts`
 - [ ] toTxt:标题行 + 逐段时间戳 + 文本;Blob 下载;剪贴板复制
 - **验收:** 真转写结果复制/下载,打开 txt 内容与面板一致
 - **Commit:** `feat(export): T10 TXT 导出与剪贴板`
@@ -166,7 +175,7 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 ## 阶段 5:站点与信任层
 
 ### Task 12: /benchmarks/ 页(三张表)
-**Files:** Create: `src/pages/Benchmarks.tsx` `src/data/benchmarks.ts` `tools/bench/*.py`(脚本入库)
+**Files:** Create: `benchmarks/index.html` `src/pages/benchmarks.ts` `src/data/benchmarks.ts` `tools/bench/*.py`(脚本入库;静态多页,无客户端路由)
 - [ ] 表1 设备速度(含你 Mac 实测行:tiny q8 / 11.4x);表2 WER(标准 4 音频,标注"待测"诚实占位);
       表3 竞品对比(免费额度/上传/注册/说话人分离)
 - [ ] 页面注明测试方法与脚本路径(可复现)
@@ -174,14 +183,14 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - **Commit:** `feat(site): T12 基准数据页与方法论公开`
 
 ### Task 13: 隐私/架构页 + 信任组件
-**Files:** Create: `src/pages/Privacy.tsx` `src/components/PrivacyBadge.tsx`
+**Files:** Create: `privacy/index.html` `src/pages/privacy.ts` `src/components/PrivacyBadge.ts`
 - [ ] 隐私页:数据流图(音频→内存→文字,无网络请求清单);"无账号/无遥测"承诺
 - [ ] PrivacyBadge 常驻工具页("音频永不离开你的浏览器")
 - **验收:** 页面在无网络(DevTools offline)下仍可完成一次转写
 - **Commit:** `feat(site): T13 隐私页与离线能力验证`
 
 ### Task 14: SEO 基础
-**Files:** Modify: `index.html` Create: `public/sitemap.xml` `public/robots.txt` `src/pages/*` 的 meta
+**Files:** Modify: `index.html` Create: `public/sitemap.xml` `public/robots.txt` + 5 个长尾页(每页一个静态 html,如 `with-timestamps/index.html`)
 - [ ] 5 个长尾页骨架(title/H1 对位:with-timestamps / interview-free / m4a / wav / mp4;正文先占位框架)
 - [ ] sitemap + robots + OG 标签
 - **验收:** Lighthouse SEO ≥ 90;sitemap 含全部页面
@@ -193,10 +202,10 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 
 ### Task 15: 部署上线
 **Files:** Modify: `.github/workflows/deploy.yml` CNAME
-- [ ] Actions 部署到 GH Pages;scryba.ai DNS 配置;HTTPS 强制
+- [ ] Actions 部署到 GH Pages;scryba.dev DNS 配置;HTTPS 强制
 - [ ] 线上跑一遍端到端(真实 m4a → SRT)
 - **验收:** 手机 + 桌面各完成一次真实转写;Lighthouse 性能 ≥ 85
-- **Commit:** `chore(deploy): T15 上线 scryba.ai`
+- **Commit:** `chore(deploy): T15 上线 scryba.dev`
 
 ### Task 16: 发布物料包
 **Files:** Create: `docs/launch/` (PH 文案/HN Show HN 文案/Reddit r/ActLikeIt 帖子/README.md 完整版)
