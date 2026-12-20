@@ -11,8 +11,12 @@ const CANNED_SEGMENTS: Segment[] = [
   { start: 2, end: 3, text: "Your audio never leaves this device." },
 ];
 
-/** 假进度步进:模拟模型下载 0→1 */
+/** 假进度步进:模拟模型下载 0→1(带小延迟,浏览器可观察到动画) */
 const PROGRESS_STEPS = [0, 0.2, 0.4, 0.6, 0.8, 1];
+const STEP_DELAY_MS = 80;
+const SEGMENT_DELAY_MS = 150;
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export class StubTranscriber implements TranscriberPort {
   private loaded = false;
@@ -22,7 +26,10 @@ export class StubTranscriber implements TranscriberPort {
     onProgress?: (ratio: number) => void
   ): Promise<void> {
     if (this.loaded) return; // 契约:load 幂等
-    for (const ratio of PROGRESS_STEPS) onProgress?.(ratio);
+    for (const ratio of PROGRESS_STEPS) {
+      await sleep(STEP_DELAY_MS);
+      onProgress?.(ratio);
+    }
     this.loaded = true;
   }
 
@@ -30,7 +37,10 @@ export class StubTranscriber implements TranscriberPort {
     audio: Parameters<TranscriberPort["transcribe"]>[0],
     onSegment?: (segment: Segment) => void
   ): Promise<Transcript> {
-    for (const segment of CANNED_SEGMENTS) onSegment?.(segment);
+    for (const segment of CANNED_SEGMENTS) {
+      await sleep(SEGMENT_DELAY_MS); // stub:模拟流式逐段产出
+      onSegment?.(segment);
+    }
     return {
       segments: [...CANNED_SEGMENTS],
       language: "en",

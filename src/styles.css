@@ -79,3 +79,94 @@ body {
   font-size: 0.75rem;
   color: var(--text-faint);
 }
+
+
+/* ——— T3:状态机与管线组件 ——— */
+
+.status {
+  font-size: 0.8rem;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  color: var(--text-faint);
+  margin-bottom: 1rem;
+}
+
+.dropzone--active {
+  border-color: var(--accent);
+  background: rgba(129, 140, 248, 0.08);
+}
+
+.progress {
+  width: 100%;
+  max-width: 36rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: #1e293b; /* slate-800 */
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.1s ease;
+}
+
+.panel {
+  width: 100%;
+  max-width: 36rem;
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+.segments {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.segment {
+  font-size: 0.95rem;
+  color: #cbd5e1; /* slate-300 */
+}
+
+.seg-time {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.75rem;
+  color: var(--text-faint);
+  margin-right: 0.5rem;
+}
+
+.panel-meta {
+  margin-top: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.export-bar {
+  margin-top: 1.5rem;
+}
+
+.export-btn {
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.export-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.error {
+  margin-top: 1.5rem;
+  max-width: 36rem;
+  color: #f87171; /* red-400 */
+  font-size: 0.9rem;
+}

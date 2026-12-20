@@ -75,7 +75,7 @@ Test: `src/adapters/stubs/*.test.ts`
 - **验收:** `npm run test` 绿
 - **Commit:** `test(adapters): T2 三个 Stub 端口实现与契约测试`
 
-### Task 3: 端到端打通(全部走 Stub)⬅ 下一个执行
+### Task 3: 端到端打通(全部走 Stub)⏳ 代码完成,待浏览器手工验收
 **Files:** Create: `src/components/DropZone.ts` `src/components/TranscriptPanel.ts` `src/components/ExportBar.ts`
 Modify: `src/main.ts`(手写状态机 + 直接 DOM)
 - [ ] DropZone(拖拽+点击)→ StubDecoder → StubTranscriber(进度条)→ TranscriptPanel → ExportBar(下载 txt)
