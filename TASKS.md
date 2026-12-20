@@ -65,17 +65,17 @@ interface ExporterPort { toTxt(t: Transcript): string; toSrt(t: Transcript): str
 - **验收:** `npm run tsc` 零错误;文件内无任何实现代码
 - **Commit:** `feat(domain): T1 领域契约与三个端口接口`
 
-### Task 2: Stub 端口实现(契约的第一批实现)⬅ 下一个执行
+### Task 2: Stub 端口实现(契约的第一批实现)✅
 **Files:** Create: `src/adapters/stubs/StubDecoder.ts` `StubTranscriber.ts` `StubExporter.ts`
 Test: `src/adapters/stubs/*.test.ts`
-- [ ] StubDecoder:任意 File → 3 秒 440Hz 正弦波 PCM(16000Hz)
-- [ ] StubTranscriber:canned 3 段固定文字稿(带时间戳 0-3s),load 假进度 0→100
-- [ ] StubExporter:segments → txt/srt 字符串(纯函数,可先于其余模块独立测)
-- [ ] vitest:三个 stub 各 1 个契约测试(满足端口签名)
+- [x] StubDecoder:任意 File → 3 秒 440Hz 正弦波 PCM(16000Hz)
+- [x] StubTranscriber:canned 3 段固定文字稿(带时间戳 0-3s),load 假进度 0→100
+- [x] StubExporter:segments → txt/srt 字符串(纯函数,可先于其余模块独立测)
+- [x] vitest:三个 stub 各 1 个契约测试(满足端口签名)
 - **验收:** `npm run test` 绿
 - **Commit:** `test(adapters): T2 三个 Stub 端口实现与契约测试`
 
-### Task 3: 端到端打通(全部走 Stub)
+### Task 3: 端到端打通(全部走 Stub)⬅ 下一个执行
 **Files:** Create: `src/components/DropZone.ts` `src/components/TranscriptPanel.ts` `src/components/ExportBar.ts`
 Modify: `src/main.ts`(手写状态机 + 直接 DOM)
 - [ ] DropZone(拖拽+点击)→ StubDecoder → StubTranscriber(进度条)→ TranscriptPanel → ExportBar(下载 txt)
