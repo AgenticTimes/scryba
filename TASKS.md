@@ -182,10 +182,10 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - **验收:** 页面三表渲染;`tools/bench/` 脚本可重跑出表1数据
 - **Commit:** `feat(site): T12 基准数据页与方法论公开`
 
-### Task 13: 隐私/架构页 + 信任组件
+### Task 13: 隐私/架构页 + 信任组件✅(离线转写验证待做)
 **Files:** Create: `privacy/index.html` `src/pages/privacy.ts` `src/components/PrivacyBadge.ts`
-- [ ] 隐私页:数据流图(音频→内存→文字,无网络请求清单);"无账号/无遥测"承诺
-- [ ] PrivacyBadge 常驻工具页("音频永不离开你的浏览器")
+- [x] 隐私页:数据流图(音频→内存→文字,完整网络请求清单);"无账号/无遥测"承诺(可证伪式表述)
+- [x] PrivacyBadge 常驻工具页("音频永不离开你的浏览器")
 - **验收:** 页面在无网络(DevTools offline)下仍可完成一次转写
 - **Commit:** `feat(site): T13 隐私页与离线能力验证`
 

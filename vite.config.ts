@@ -12,6 +12,7 @@ export default defineConfig({
       input: {
         main: "index.html",
         benchmarks: "benchmarks/index.html",
+        privacy: "privacy/index.html",
       },
     },
   },

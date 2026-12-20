@@ -265,3 +265,49 @@ td .pending {
   color: var(--text-faint);
   font-style: italic;
 }
+
+
+/* ——— T13:隐私页与信任徽章 ——— */
+
+.privacy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+  padding: 0.3rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: #4ade80; /* green-400 */
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+
+.privacy-badge:hover {
+  border-color: #4ade80;
+}
+
+.flow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+
+.flow-step {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.flow-step small {
+  color: var(--text-faint);
+}
+
+.flow-arrow {
+  color: var(--accent);
+  font-size: 1.1rem;
+}

@@ -8,6 +8,7 @@ import type { ModelId } from "./domain/types";
 import { createDropZone } from "./components/DropZone";
 import { createExportBar } from "./components/ExportBar";
 import { createModelStatus } from "./components/ModelStatus";
+import { createPrivacyBadge } from "./components/PrivacyBadge";
 import { createTranscriptPanel } from "./components/TranscriptPanel";
 
 type State = "idle" | "decoding" | "loading-model" | "transcribing" | "done" | "error";
@@ -43,6 +44,8 @@ statusEl.textContent = "state: idle";
 // T7:设备自适应选型(手动覆盖 ?model= 优先)
 let activeModel: ModelId = pickModel(await detectDeviceCapability(), parseModelOverride(new URLSearchParams(location.search).get("model")));
 
+const privacyBadge = createPrivacyBadge();
+
 const modelStatus = createModelStatus();
 modelStatus.setModel(`${activeModel} (q8)`);
 
@@ -63,7 +66,19 @@ footer.className = "footer";
 footer.textContent = "T6 real engine (whisper-tiny q8) · runs 100% in your browser";
 
 app.classList.add("page");
-app.append(title, tagline, statusEl, modelStatus.el, dropzone, panel.el, exportBar.el, errorEl, noticeEl, footer);
+app.append(
+  title,
+  tagline,
+  privacyBadge,
+  statusEl,
+  modelStatus.el,
+  dropzone,
+  panel.el,
+  exportBar.el,
+  errorEl,
+  noticeEl,
+  footer
+);
 
 // ——— 状态机 ———
 function setState(next: State): void {
