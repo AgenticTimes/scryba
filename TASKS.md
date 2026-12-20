@@ -135,10 +135,10 @@ Modify: `src/adapters/TransformersTranscriber.ts`
 
 ## 阶段 3:推理(先流程,后规则)
 
-### Task 8: Worker 真实转写(小文件端到端)
+### Task 8: Worker 真实转写(小文件端到端)⏳ 代码完成,待浏览器手工验收
 **Files:** Create: `src/worker/transcribe.worker.ts` Modify: `TransformersTranscriber.ts`
-- [ ] pipeline 移入 Web Worker(主线程零阻塞);postMessage 协议:load/progress/segment/done/error
-- [ ] 真 wav(≤1min)端到端真转写(先不分块、无流式)
+- [x] pipeline 移入 Web Worker(主线程零阻塞);postMessage 协议:load/progress/segment/result/error/downgraded
+- [x] 真 wav(≤1min)端到端真转写(先不分块、无流式;pcm Transferable 零拷贝)
 - **验收(浏览器):** 拖 30s 真语音 wav → 出正确文字稿;转写期间主线程拖动页面不卡顿
 - **Commit:** `feat(transcriber): T8 Worker 内真实转写端到端`
 
