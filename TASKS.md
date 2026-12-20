@@ -200,10 +200,10 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 
 ## 阶段 6:发布
 
-### Task 15: 部署上线
+### Task 15: 部署上线⏳ 代码侧完成,DNS/线上验收见 docs/deploy-checklist.md
 **Files:** Modify: `.github/workflows/deploy.yml` CNAME
-- [ ] Actions 部署到 GH Pages;scryba.dev DNS 配置;HTTPS 强制
-- [ ] 线上跑一遍端到端(真实 m4a → SRT)
+- [x] Actions 部署到 GH Pages(workflow 已就绪);CNAME 进 dist(public/CNAME);DNS/HTTPS 强制 → docs/deploy-checklist.md
+- [ ] 线上跑一遍端到端(真实 m4a → SRT)← 上线后人工
 - **验收:** 手机 + 桌面各完成一次真实转写;Lighthouse 性能 ≥ 85
 - **Commit:** `chore(deploy): T15 上线 scryba.dev`
 
