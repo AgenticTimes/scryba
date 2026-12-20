@@ -97,7 +97,7 @@ Modify: `src/main.ts`(换掉 StubDecoder)
 - **验收(浏览器):** 拖入真 mp3 → 面板显示真实时长(±0.5s);拖入 .txt → 显示格式错误
 - **Commit:** `feat(decoder): T4 真实文件接入与 m4a 解码 spike`
 
-### Task 5: 解码领域规则(重采样 + 业务规则,TDD)⏳ 代码完成,待浏览器手工验收
+### Task 5: 解码领域规则(重采样 + 业务规则,TDD)✅(E2E:31min+移动端UA→TooLongError 引导文案;48k立体声→16k 转写通)
 **Files:** Create: `src/adapters/Resampler.ts` Test: `src/adapters/Resampler.test.ts`
 Modify: `src/adapters/BrowserDecoder.ts`
 - [ ] 失败测试:48kHz 立体声 → 16kHz 单声道(长度=秒数×16000;左右声道平均)
@@ -255,3 +255,4 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [ ] 手机端真实转写(验收总纲)
 - [x] ExportBar 补 Download .srt/.vtt 按钮(T11 验收要求 SRT 可导出,此前只有 txt 出口)
 - [x] E2E H:200s wav → done 14s, cue [175,200] 证明跨窗口重映射;正弦音被幻听为"(Bell)"属模型内容行为
+- [x] E2E I:iPhone UA → 选档 tiny(q8);31.1min wav → TooLongError "30 minutes" 引导文案(T5/T7 规则实证)

@@ -156,6 +156,28 @@ try {
   ok("H. 200s 分块流式 + SRT 规则", numberedFrom1 && monotonic && noInverted && inRange && remapped,
      `cues=${cues.length} 末尾=${cues.at(-1)?.b.toFixed(1)}s(末窗偏移175+25) 耗时=${Math.round((Date.now() - t2) / 1000)}s`);
 
+  // T-I 移动端 UA + >30min 文件 → TooLongError 引导文案(T5 验收)
+  await page.setUserAgent(
+    "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+  );
+  await page.reload({ waitUntil: "networkidle2" });
+  await page.waitForSelector('[data-testid="dropzone"]', { timeout: 20000 });
+  const model = await page.evaluate(
+    () => document.querySelector('[data-testid="model-status"]')?.textContent ?? ""
+  );
+  await page.evaluate(async () => {
+    const buf = await fetch("/e2e-long.wav").then((r) => r.arrayBuffer());
+    const dt = new DataTransfer();
+    dt.items.add(new File([buf], "long-talk.wav", { type: "audio/wav" }));
+    document.querySelector('[data-testid="dropzone"]').dispatchEvent(
+      new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true })
+    );
+  });
+  await waitForState("state: error", 120000);
+  const longErr = await page.evaluate(() => document.querySelector(".error")?.textContent ?? "");
+  ok("I. 移动端 31min → TooLongError", /30 minutes/i.test(longErr),
+     `选档="${model.trim()}" ${longErr.slice(0, 70)}`);
+
   ok("G. 控制台零 pageerror", errors.length === 0, errors.slice(0, 2).join(" | "));
 } finally {
   await browser.close();
