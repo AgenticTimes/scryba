@@ -207,10 +207,10 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - **验收:** 手机 + 桌面各完成一次真实转写;Lighthouse 性能 ≥ 85
 - **Commit:** `chore(deploy): T15 上线 scryba.dev`
 
-### Task 16: 发布物料包
+### Task 16: 发布物料包✅
 **Files:** Create: `docs/launch/` (PH 文案/HN Show HN 文案/Reddit r/ActLikeIt 帖子/README.md 完整版)
-- [ ] README:是什么/为什么/如何自托管/基准表链接/致谢 transformers.js
-- [ ] PH 标题候选 ×3、HN Show HN 首段、Reddit 帖(按社区规范)
+- [x] README:是什么/为什么/如何自托管/基准表链接/致谢 transformers.js(根目录 README.md)
+- [x] PH 标题候选 ×3 + 首评、HN Show HN 首段、Reddit 帖(按社区规范)
 - **验收:** docs/launch/ 四份物料齐备,他人可照帖发布
 - **Commit:** `docs(launch): T16 发布物料包`
 
