@@ -2,7 +2,7 @@ export default function App() {
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 flex flex-col items-center justify-center px-4">
       <h1 className="text-4xl font-bold tracking-tight mb-2">
-        scryba<span className="text-indigo-400">.ai</span>
+        scryba<span className="text-indigo-400">.dev</span>
       </h1>
       <p className="text-slate-400 mb-10">
         Private transcription — audio never leaves your browser.
