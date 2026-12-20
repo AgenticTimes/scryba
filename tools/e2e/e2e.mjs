@@ -6,22 +6,29 @@ const CHROME = process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Conte
 const DL_DIR = "/tmp/scryba-e2e/downloads";
 fs.mkdirSync(DL_DIR, { recursive: true });
 
-// 生成 48kHz 立体声 3s 正弦 wav(覆盖 mixToMono + 16k 重采样路径)
-function makeWav() {
-  const rate = 48000, secs = 3, n = rate * secs;
-  const data = Buffer.alloc(n * 4); // 2 ch × int16
+// 生成正弦 wav;secs>10 → 16kHz mono(控体积),否则 48kHz 立体声(覆盖重采样路径)
+function makeWav(secs = 3) {
+  const long = secs > 10;
+  const rate = long ? 16000 : 48000;
+  const ch = long ? 1 : 2;
+  const n = rate * secs;
+  const data = Buffer.alloc(n * ch * 2);
   for (let i = 0; i < n; i++) {
     const v = Math.round(Math.sin((2 * Math.PI * 440 * i) / rate) * 12000);
-    data.writeInt16LE(v, i * 4);
-    data.writeInt16LE(v, i * 4 + 2);
+    for (let c = 0; c < ch; c++) data.writeInt16LE(v, (i * ch + c) * 2);
   }
   const h = Buffer.alloc(44);
   h.write("RIFF", 0); h.writeUInt32LE(36 + data.length, 4); h.write("WAVE", 8);
   h.write("fmt ", 12); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20);
-  h.writeUInt16LE(2, 22); h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 4, 28);
-  h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34);
+  h.writeUInt16LE(ch, 22); h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * ch * 2, 28);
+  h.writeUInt16LE(ch * 2, 32); h.writeUInt16LE(16, 34);
   h.write("data", 36); h.writeUInt32LE(data.length, 40);
   return Buffer.concat([h, data]);
+}
+
+function parseSrtTime(tc) {
+  const m = tc.trim().match(/(\d+):(\d+):(\d+),(\d+)/);
+  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000;
 }
 
 const results = [];
@@ -121,6 +128,33 @@ try {
   await drop(makeWav(), "tone3.wav", "audio/wav");
   await waitForState("state: done", 180000);
   ok("F. DevTools offline 转写(隐私承诺)", true);
+
+  // T-H 长音频分块流式(200s → 9 窗口)+ SRT 时间码单调性(T9/T11 验收)
+  await page.setOfflineMode(false);
+  const t2 = Date.now();
+  await drop(makeWav(200), "long.wav", "audio/wav");
+  await waitForState("state: done", 480000);
+  const srtBtn = await page.waitForSelector('button[data-ext="srt"]', { timeout: 10000 });
+  await srtBtn.click();
+  const srtFile = await new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("no srt download")), 15000);
+    fs.watch(DL_DIR, (_e, f) => { if (f?.endsWith(".srt")) { clearTimeout(t); resolve(`${DL_DIR}/${f}`); } });
+  });
+  const srt = fs.readFileSync(srtFile, "utf8");
+  const cues = srt.trim().split("\n\n").map((block) => {
+    const [idx, tc] = block.split("\n");
+    const [a, b] = tc.split(" --> ").map(parseSrtTime);
+    return { idx: Number(idx), a, b };
+  });
+  const numberedFrom1 = cues.every((c, i) => c.idx === i + 1);
+  const monotonic = cues.every((c, i) => i === 0 || c.a >= cues[i - 1].b - 0.001);
+  const noInverted = cues.every((c) => c.b > c.a);
+  const inRange = cues.every((c) => c.a >= 0 && c.b <= 201);
+  // 正弦音在多数窗口产出空文本(被过滤)是正常内容行为;断言管线确定性性质:
+  // 有段起点 >30s ⇒ 跨窗口时间戳重映射真实发生(planChunks 末窗偏移 175s)
+  const remapped = cues.some((c) => c.a > 30);
+  ok("H. 200s 分块流式 + SRT 规则", numberedFrom1 && monotonic && noInverted && inRange && remapped,
+     `cues=${cues.length} 末尾=${cues.at(-1)?.b.toFixed(1)}s(末窗偏移175+25) 耗时=${Math.round((Date.now() - t2) / 1000)}s`);
 
   ok("G. 控制台零 pageerror", errors.length === 0, errors.slice(0, 2).join(" | "));
 } finally {

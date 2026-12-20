@@ -142,7 +142,7 @@ Modify: `src/adapters/TransformersTranscriber.ts`
 - **验收(浏览器):** 拖 30s 真语音 wav → 出正确文字稿;转写期间主线程拖动页面不卡顿
 - **Commit:** `feat(transcriber): T8 Worker 内真实转写端到端`
 
-### Task 9: 分块流式与时间戳规则(TDD)⏳ 代码完成,待浏览器手工验收
+### Task 9: 分块流式与时间戳规则(TDD)✅(E2E:200s→9 窗口,末窗偏移 175s 重映射正确,SRT 时间码单调)
 **Files:** Modify: `src/worker/transcribe.worker.ts` Test: `src/domain/ChunkPlan.test.ts`
 - [x] 失败测试:ChunkPlan 纯函数 — 时长→30s 窗口+5s 重叠的计划表;时间戳跨窗口重映射单调递增
 - [x] 实现 ChunkPlan;失败测试→过;worker 按 plan 分块、逐段 postMessage(流式出字)
@@ -161,7 +161,7 @@ Modify: `src/main.ts`
 - **验收:** 真转写结果复制/下载,打开 txt 内容与面板一致
 - **Commit:** `feat(export): T10 TXT 导出与剪贴板`
 
-### Task 11: SRT/VTT 生成器领域规则(TDD)✅(VLC 字幕手工验证待做)
+### Task 11: SRT/VTT 生成器领域规则(TDD)✅(SRT/VTT 已有 UI 出口;VLC 导入留手验一项)
 **Files:** Create: `src/domain/SubtitleFormatter.ts` Test: `src/domain/SubtitleFormatter.test.ts`
 Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [x] 失败测试:时间码格式 `hh:mm:ss,mmm`(SRT)/`hh:mm:ss.mmm`(VTT);段号从 1;
@@ -253,3 +253,5 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [ ] 3 分钟文件分块流式(T9 浏览器验收)
 - [ ] m4a/iPhone 样本 spike 回填(T4)
 - [ ] 手机端真实转写(验收总纲)
+- [x] ExportBar 补 Download .srt/.vtt 按钮(T11 验收要求 SRT 可导出,此前只有 txt 出口)
+- [x] E2E H:200s wav → done 14s, cue [175,200] 证明跨窗口重映射;正弦音被幻听为"(Bell)"属模型内容行为
