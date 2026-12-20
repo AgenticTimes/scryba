@@ -86,7 +86,11 @@ function setState(next: State): void {
 }
 
 // ——— 管线:DropZone → Decoder → Transcriber → Panel → ExportBar ———
+let busy = false; // 管线运行中丢弃新拖入:代理的 load/transcribe Promise 是单槽,并发会串话
+
 async function handleFile(file: File): Promise<void> {
+  if (busy) return;
+  busy = true;
   panel.clear();
   exportBar.reset();
   errorEl.hidden = true;
@@ -122,5 +126,7 @@ async function handleFile(file: File): Promise<void> {
     setState("error");
     errorEl.hidden = false;
     errorEl.textContent = `Something went wrong: ${err instanceof Error ? err.message : String(err)}`;
+  } finally {
+    busy = false;
   }
 }

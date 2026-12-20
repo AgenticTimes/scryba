@@ -67,18 +67,26 @@ function report(out: unknown, transfer?: Transferable[]): void {
 }
 
 async function load(model: ModelId): Promise<void> {
-  if (loadedModel === model) return; // 幂等
+  if (loadedModel === model) {
+    // 幂等:仍需应答 load-done,否则主线程代理的 Promise 永不 resolve(二转挂起)
+    report({ type: "load-done", cached: true });
+    return;
+  }
 
   // 聚合各权重文件下载字节 → 总体 0~1;零下载 = Cache API 命中
   const files = new Map<string, { loaded: number; total: number }>();
   let sawDownload = false;
+  let maxRatio = 0; // 单调钳制:文件分批 initiate 时 total 增大会造成 ratio 回退
   const progress_callback = (e: ProgressEvent): void => {
     if (e.status === "progress" && e.file && e.total) {
       sawDownload = true;
       files.set(e.file, { loaded: e.loaded ?? 0, total: e.total });
       const loaded = [...files.values()].reduce((s, f) => s + f.loaded, 0);
       const total = [...files.values()].reduce((s, f) => s + f.total, 0);
-      if (total > 0) report({ type: "progress", ratio: Math.min(loaded / total, 1) });
+      if (total > 0) {
+        maxRatio = Math.max(maxRatio, Math.min(loaded / total, 1));
+        report({ type: "progress", ratio: maxRatio });
+      }
     }
   };
 
@@ -132,6 +140,7 @@ async function transcribe(pcm: Float32Array, durationSec: number): Promise<void>
   // T9:30s 窗口 + 5s 重叠分块;逐窗推理、逐段推送(流式出字)
   const plan = planChunks(durationSec);
   let merged: Segment[] = [];
+  const reported = new Set<Segment>(); // 引用级差集:sorted insert 可能插在旧段之前,slice(before) 会错报
 
   for (const window of plan) {
     const from = Math.floor(window.start * SAMPLE_RATE);
@@ -144,9 +153,13 @@ async function transcribe(pcm: Float32Array, durationSec: number): Promise<void>
       .map((s) => remapSegment(s, window.start))
       .filter((s) => s.text.length > 0);
 
-    const before = merged.length;
     merged = mergeChunkSegments(merged, global);
-    for (const segment of merged.slice(before)) report({ type: "segment", segment });
+    for (const segment of merged) {
+      if (!reported.has(segment)) {
+        reported.add(segment);
+        report({ type: "segment", segment });
+      }
+    }
   }
 
   const transcript: Transcript = {

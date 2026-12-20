@@ -233,3 +233,10 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [ ] 你 Mac + 一台手机各完成一次真实转写
 - [ ] /benchmarks/ 数据全部可溯源到脚本
 - [ ] GSC 提交 sitemap;2 周后复核格式词曝光
+
+## 交付自查修复(2026-12-20)
+
+- [x] fix(worker):幂等 load 补发 load-done —— 修复第二次转写 Promise 永挂(致命)
+- [x] fix(worker):流式段推送改引用集合差集 —— sorted insert 插前时 slice(before) 错报
+- [x] fix(worker):下载进度单调钳制(文件分批 initiate 时 total 增大导致回退)
+- [x] fix(main):busy 守卫 —— 管线运行中丢弃新拖入,防单槽 Promise 串话
