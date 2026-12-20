@@ -189,10 +189,10 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - **验收:** 页面在无网络(DevTools offline)下仍可完成一次转写
 - **Commit:** `feat(site): T13 隐私页与离线能力验证`
 
-### Task 14: SEO 基础
+### Task 14: SEO 基础✅(Lighthouse 复核待做)
 **Files:** Modify: `index.html` Create: `public/sitemap.xml` `public/robots.txt` + 5 个长尾页(每页一个静态 html,如 `with-timestamps/index.html`)
-- [ ] 5 个长尾页骨架(title/H1 对位:with-timestamps / interview-free / m4a / wav / mp4;正文先占位框架)
-- [ ] sitemap + robots + OG 标签
+- [x] 5 个长尾页骨架(title/H1 对位:with-timestamps / interview-free / m4a / wav / mp4;正文占位框架)
+- [x] sitemap(8 URL)+ robots + OG/Twitter 标签 + canonical
 - **验收:** Lighthouse SEO ≥ 90;sitemap 含全部页面
 - **Commit:** `feat(site): T14 SEO 基础与 5 个长尾页骨架`
 

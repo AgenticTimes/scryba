@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://scryba.dev/sitemap.xml
