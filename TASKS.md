@@ -240,3 +240,4 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [x] fix(worker):流式段推送改引用集合差集 —— sorted insert 插前时 slice(before) 错报
 - [x] fix(worker):下载进度单调钳制(文件分批 initiate 时 total 增大导致回退)
 - [x] fix(main):busy 守卫 —— 管线运行中丢弃新拖入,防单槽 Promise 串话
+- [x] chore:移除阶段 0 Stub(三个端口均已被真实适配器替换,tsc 契约校验兜底);vitest.config 移除 passWithNoTests

@@ -1,9 +1,8 @@
 /**
  * 端口(Protocol)定义 — 依赖倒置的接缝。
  *
- * 端到端策略:阶段 0 用 src/adapters/stubs/ 打通全流程;
- * 之后每个真实适配器(BrowserDecoder / TransformersTranscriber / RealExporter)
- * 逐一实现同端口替换,UI 层零改动。
+ * 实现:BrowserDecoder / TransformersTranscriber(Worker 代理)/ RealExporter。
+ * 阶段 0 的 Stub 已在真实适配器全部就位后移除;端口签名是 UI 与适配器的唯一契约。
  */
 import type { DecodedAudio, ModelId, Segment, Transcript } from "./types";
 
