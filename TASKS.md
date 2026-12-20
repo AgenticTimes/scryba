@@ -75,7 +75,7 @@ Test: `src/adapters/stubs/*.test.ts`
 - **验收:** `npm run test` 绿
 - **Commit:** `test(adapters): T2 三个 Stub 端口实现与契约测试`
 
-### Task 3: 端到端打通(全部走 Stub)⏳ 代码完成,待浏览器手工验收
+### Task 3: 端到端打通(全部走 Stub)✅(已被 T8 真实流程 E2E 覆盖)
 **Files:** Create: `src/components/DropZone.ts` `src/components/TranscriptPanel.ts` `src/components/ExportBar.ts`
 Modify: `src/main.ts`(手写状态机 + 直接 DOM)
 - [ ] DropZone(拖拽+点击)→ StubDecoder → StubTranscriber(进度条)→ TranscriptPanel → ExportBar(下载 txt)
@@ -111,7 +111,7 @@ Modify: `src/adapters/BrowserDecoder.ts`
 
 ## 阶段 2:模型管理(先流程,后规则)
 
-### Task 6: 模型加载流程(选择 stub 固定 tiny,下载/缓存真实)⏳ 代码完成,待浏览器手工验收
+### Task 6: 模型加载流程(选择 stub 固定 tiny,下载/缓存真实)✅(E2E:下载→转写 17s;缓存命中 ready(cached))
 **Files:** Create: `src/adapters/TransformersTranscriber.ts` `src/components/ModelStatus.ts`
 Modify: `src/main.ts`(StubTranscriber → TransformersTranscriber)
 **Interfaces:** Produces: TransformersTranscriber implements TranscriberPort(内部 worker 化留 T8)
@@ -135,7 +135,7 @@ Modify: `src/adapters/TransformersTranscriber.ts`
 
 ## 阶段 3:推理(先流程,后规则)
 
-### Task 8: Worker 真实转写(小文件端到端)⏳ 代码完成,待浏览器手工验收
+### Task 8: Worker 真实转写(小文件端到端)✅(E2E:真 wav 3s→done,控制台零 pageerror)
 **Files:** Create: `src/worker/transcribe.worker.ts` Modify: `TransformersTranscriber.ts`
 - [x] pipeline 移入 Web Worker(主线程零阻塞);postMessage 协议:load/progress/segment/result/error/downgraded
 - [x] 真 wav(≤1min)端到端真转写(先不分块、无流式;pcm Transferable 零拷贝)
@@ -182,7 +182,7 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - **验收:** 页面三表渲染;`tools/bench/` 脚本可重跑出表1数据
 - **Commit:** `feat(site): T12 基准数据页与方法论公开`
 
-### Task 13: 隐私/架构页 + 信任组件✅(离线转写验证待做)
+### Task 13: 隐私/架构页 + 信任组件✅(E2E:offline 断网转写 PASS,隐私承诺已证伪式验证)
 **Files:** Create: `privacy/index.html` `src/pages/privacy.ts` `src/components/PrivacyBadge.ts`
 - [x] 隐私页:数据流图(音频→内存→文字,完整网络请求清单);"无账号/无遥测"承诺(可证伪式表述)
 - [x] PrivacyBadge 常驻工具页("音频永不离开你的浏览器")
@@ -241,3 +241,15 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [x] fix(worker):下载进度单调钳制(文件分批 initiate 时 total 增大导致回退)
 - [x] fix(main):busy 守卫 —— 管线运行中丢弃新拖入,防单槽 Promise 串话
 - [x] chore:移除阶段 0 Stub(三个端口均已被真实适配器替换,tsc 契约校验兜底);vitest.config 移除 passWithNoTests
+
+## E2E 实证记录(tools/e2e,无头 Chrome,7/7 PASS)
+
+- [x] 页面启动:渲染/隐私徽章/能力检测选档(headless 下选 base q8)
+- [x] .txt → UnsupportedFormatError(T4 错误路径)
+- [x] 48kHz 立体声 wav → mixToMono → 16k 重采样 → Whisper 真转写 → done,17s(T5/T8)
+- [x] Download .txt 内容合法(T10)
+- [x] 二次转写 2s + ready(cached)(幂等 load-done 修复实证 + Cache API)
+- [x] 断网转写 PASS(T13 隐私承诺可证伪)
+- [ ] 3 分钟文件分块流式(T9 浏览器验收)
+- [ ] m4a/iPhone 样本 spike 回填(T4)
+- [ ] 手机端真实转写(验收总纲)
