@@ -2,9 +2,10 @@
 // 状态机:idle → decoding → loading-model → transcribing → done / error
 import { BrowserDecoder } from "./adapters/BrowserDecoder";
 import { StubExporter } from "./adapters/stubs/StubExporter";
-import { StubTranscriber } from "./adapters/stubs/StubTranscriber";
+import { TransformersTranscriber } from "./adapters/TransformersTranscriber";
 import { createDropZone } from "./components/DropZone";
 import { createExportBar } from "./components/ExportBar";
+import { createModelStatus } from "./components/ModelStatus";
 import { createTranscriptPanel } from "./components/TranscriptPanel";
 
 type State = "idle" | "decoding" | "loading-model" | "transcribing" | "done" | "error";
@@ -12,7 +13,7 @@ type State = "idle" | "decoding" | "loading-model" | "transcribing" | "done" | "
 const decoder = new BrowserDecoder({
   mobile: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),
 });
-const transcriber = new StubTranscriber();
+const transcriber = new TransformersTranscriber(); // T6:固定 tiny;T7 起按设备能力选档
 const exporter = new StubExporter();
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -37,6 +38,9 @@ statusEl.className = "status";
 statusEl.dataset.testid = "status";
 statusEl.textContent = "state: idle";
 
+const modelStatus = createModelStatus();
+modelStatus.setModel("tiny (q8)"); // T7:按设备能力自适应
+
 const dropzone = createDropZone(handleFile);
 const panel = createTranscriptPanel();
 const exportBar = createExportBar(exporter);
@@ -47,10 +51,10 @@ errorEl.hidden = true;
 
 const footer = document.createElement("footer");
 footer.className = "footer";
-footer.textContent = "T4 real decode · stub engine until T6–T9";
+footer.textContent = "T6 real engine (whisper-tiny q8) · runs 100% in your browser";
 
 app.classList.add("page");
-app.append(title, tagline, statusEl, dropzone, panel.el, exportBar.el, errorEl, footer);
+app.append(title, tagline, statusEl, modelStatus.el, dropzone, panel.el, exportBar.el, errorEl, footer);
 
 // ——— 状态机 ———
 function setState(next: State): void {
@@ -68,7 +72,9 @@ async function handleFile(file: File): Promise<void> {
     const audio = await decoder.decode(file); // 真实解码,耗时即真实解码延迟
 
     setState("loading-model");
-    await transcriber.load("tiny", (ratio) => panel.showProgress(ratio));
+    panel.el.hidden = true;
+    await transcriber.load("tiny", (ratio) => modelStatus.showProgress(ratio));
+    modelStatus.ready(transcriber.lastLoadWasCached); // 缓存命中 → "已就绪"零下载
 
     setState("transcribing");
     const transcript = await transcriber.transcribe(audio, (segment) =>

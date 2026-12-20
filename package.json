@@ -7,12 +7,15 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run --passWithNoTests",
+    "test": "vitest run",
     "test:watch": "vitest"
   },
   "devDependencies": {
     "typescript": "^5.7.2",
     "vite": "^6.0.3",
     "vitest": "^3.0.0"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1"
   }
 }

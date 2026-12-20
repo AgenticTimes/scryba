@@ -111,13 +111,13 @@ Modify: `src/adapters/BrowserDecoder.ts`
 
 ## 阶段 2:模型管理(先流程,后规则)
 
-### Task 6: 模型加载流程(选择 stub 固定 tiny,下载/缓存真实)
+### Task 6: 模型加载流程(选择 stub 固定 tiny,下载/缓存真实)⏳ 代码完成,待浏览器手工验收
 **Files:** Create: `src/adapters/TransformersTranscriber.ts` `src/components/ModelStatus.ts`
 Modify: `src/main.ts`(StubTranscriber → TransformersTranscriber)
 **Interfaces:** Produces: TransformersTranscriber implements TranscriberPort(内部 worker 化留 T8)
-- [ ] transformers.js v3 pipeline(ASR)加载 `Xenova/whisper-tiny`(q8),版本 pin
+- [x] transformers.js v3 pipeline(ASR)加载 `Xenova/whisper-tiny`(q8),版本 pin(3.8.1 exact)
 - [ ] 下载进度回调 → ModelStatus 组件真实进度条;Cache API 命中显示"已就绪"
-- [ ] 首屏不加载模型:首次点击"转写"才触发
+- [x] 首屏不加载模型:首次点击"转写"才触发(动态 import,不进首屏包)
 - **验收(浏览器):** 首次转写:下载进度条 → 转写 3s 正弦波(spike 音频)有输出;刷新页面 → "已就绪"零下载
 - **Commit:** `feat(models): T6 transformers.js 加载与缓存流程`
 
