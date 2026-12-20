@@ -1,0 +1,226 @@
+# scryba MVP 实施计划(浏览器本地转写工具)
+
+> **执行方式:** 每个 Task = 1 个 commit;按 checkbox(`- [ ]`)顺序执行;
+> 领域逻辑任务先写失败测试(vitest),UI 任务以浏览器手工验收为准。
+> 推荐:superpowers:executing-plans 逐任务执行。
+
+**Goal:** scryba.ai — 拖入音频 → 浏览器本地转写 → 导出文字稿,数据永不出设备。
+
+**Architecture:** 纯前端 SPA(Vite),推理引擎 transformers.js v3(Web Worker 内),
+端口-适配器架构:DecoderPort / TranscriberPort / ExporterPort 三个领域端口,
+先以 Stub 实现端到端打通,再逐模块换真实实现。
+
+**Tech Stack:** Vite + React 18 + TypeScript + Tailwind + vitest + @huggingface/transformers v3
+(GitHub Pages 托管,模型走 HuggingFace CDN)
+
+**Spec:** 本对话已验证的结论(需求/趋势/竞品/性能实测)沉淀于本文件 Global Constraints;
+背景参考仓库:`~/source/scryba-refs/`(只读,whisper-web 无 license 禁止复制代码)。
+
+## Global Constraints(每个任务隐含遵守)
+
+- 隐私红线:免费档音频**永不上传**、**无账号**、**默认零遥测**
+- 模型与库版本锁定(pin 到具体版本号),保证基准数据可比
+- 浏览器支持:Chrome/Edge/Safari 最新两个大版本;移动端文件上限 **30 分钟**
+- 测试与功能**同一个 commit**;禁止"测试后补"
+- commit 规范:`type(scope): T编号+一句话`(type ∈ feat/test/chore/refactor)
+- 每个 Task ≤ 半天工作量;验收标准写明"如何在浏览器/终端确认"
+- 引擎版本:@huggingface/transformers **v3.x**(WebGPU 路径)+ @xenova/transformers 不引入
+
+---
+
+## 阶段 0:Stub 端到端打通(先让假数据流过全流程)
+
+### Task 0: 仓库脚手架
+**Files:** Create: `package.json` `index.html` `src/main.tsx` `src/App.tsx` `src/index.css`
+`vitest.config.ts` `.github/workflows/deploy.yml` `CNAME`
+- [ ] Vite+React18+TS+Tailwind 脚手架,vitest 就绪
+- [ ] 首页占位:标题 "scryba — private transcription" + 拖入区空壳
+- [ ] GH Actions:main 分支 build → 部署 GH Pages;CNAME=scryba.ai
+- **验收:** `npm run dev` 打开 localhost:5173 见占位页;`npm run build` 产出 dist;Actions 绿
+- **Commit:** `chore(app): T0 脚手架与 GH Pages 部署流水线`
+
+### Task 1: 领域模型契约(types + 端口接口,只有类型没有实现)
+**Files:** Create: `src/domain/types.ts` `src/domain/ports.ts`
+**Interfaces(Produces,后续任务依赖这些签名):**
+```ts
+type DecodedAudio = { pcm: Float32Array; sampleRate: 16000; durationSec: number }
+type Segment = { start: number; end: number; text: string }
+type Transcript = { segments: Segment[]; language: string; durationSec: number }
+interface DecoderPort  { decode(file: File): Promise<DecodedAudio> }
+interface TranscriberPort { load(model: ModelId, onProgress?: (p:number)=>void): Promise<void>;
+                            transcribe(audio: DecodedAudio, onSegment?: (s:Segment)=>void): Promise<Transcript> }
+interface ExporterPort { toTxt(t: Transcript): string; toSrt(t: Transcript): string; toVtt(t: Transcript): string }
+```
+- [ ] 类型 + 端口 + 每个类型的业务注释(mock 领域建模:字段为何存在)
+- [ ] `tsc --noEmit` 通过
+- **验收:** `npm run tsc` 零错误;文件内无任何实现代码
+- **Commit:** `feat(domain): T1 领域契约与三个端口接口`
+
+### Task 2: Stub 端口实现(契约的第一批实现)
+**Files:** Create: `src/adapters/stubs/StubDecoder.ts` `StubTranscriber.ts` `StubExporter.ts`
+Test: `src/adapters/stubs/*.test.ts`
+- [ ] StubDecoder:任意 File → 3 秒 440Hz 正弦波 PCM(16000Hz)
+- [ ] StubTranscriber:canned 3 段固定文字稿(带时间戳 0-3s),load 假进度 0→100
+- [ ] StubExporter:segments → txt/srt 字符串(纯函数,可先于其余模块独立测)
+- [ ] vitest:三个 stub 各 1 个契约测试(满足端口签名)
+- **验收:** `npm run test` 绿
+- **Commit:** `test(adapters): T2 三个 Stub 端口实现与契约测试`
+
+### Task 3: 端到端打通(全部走 Stub)
+**Files:** Create: `src/components/DropZone.tsx` `src/components/TranscriptPanel.tsx` `src/components/ExportBar.tsx`
+Modify: `src/App.tsx`
+- [ ] DropZone(拖拽+点击)→ StubDecoder → StubTranscriber(进度条)→ TranscriptPanel → ExportBar(下载 txt)
+- [ ] 状态机: idle → decoding → loading-model → transcribing → done / error
+- **验收(浏览器):** 拖入任意文件 → 3 秒后出现 3 段文字稿 → 点下载得到合法 txt;
+  控制台无错误;五个状态各出现过
+- **Commit:** `feat(app): T3 Stub 端到端流程打通(拖入→转写→导出)`
+
+---
+
+## 阶段 1:解码模块(先流程,后领域规则)
+
+### Task 4: 真实文件接入(解码流程,重采样仍 stub)
+**Files:** Create: `src/adapters/BrowserDecoder.ts`(implements DecoderPort)
+Modify: `src/App.tsx`(换掉 StubDecoder)
+**Interfaces:** Consumes: Task1 DecoderPort;Produces: BrowserDecoder(file)→DecodedAudio
+- [ ] decodeAudioData 真实解码(任意声道)→ 时长真实;重采样暂为直通(采样率如实返回)
+- [ ] spike 记录:m4a 在 Chrome/Safari 的解码结果写入 `docs/spikes/m4a-decode.md`
+- **验收(浏览器):** 拖入真 mp3 → 面板显示真实时长(±0.5s);拖入 .txt → 显示格式错误
+- **Commit:** `feat(decoder): T4 真实文件接入与 m4a 解码 spike`
+
+### Task 5: 解码领域规则(重采样 + 业务规则,TDD)
+**Files:** Create: `src/adapters/Resampler.ts` Test: `src/adapters/Resampler.test.ts`
+Modify: `src/adapters/BrowserDecoder.ts`
+- [ ] 失败测试:48kHz 立体声 → 16kHz 单声道(长度=秒数×16000;左右声道平均)
+- [ ] 实现:OfflineAudioContext 重采样;失败测试→过
+- [ ] 业务规则:移动端 >30min 抛 `TooLongError`(引导文案:云档/桌面);不支持格式 → `UnsupportedFormatError`
+- [ ] BrowserDecoder 接入重采样,输出恒为 16kHz mono
+- **验收:** `npm run test` 绿;浏览器拖真 m4a(iPhone 录音)转写流程不再中断;拖 31min 文件见引导文案
+- **Commit:** `feat(decoder): T5 16k 单声道重采样与时长/格式业务规则`
+
+---
+
+## 阶段 2:模型管理(先流程,后规则)
+
+### Task 6: 模型加载流程(选择 stub 固定 tiny,下载/缓存真实)
+**Files:** Create: `src/adapters/TransformersTranscriber.ts` `src/components/ModelStatus.tsx`
+Modify: `src/App.tsx`(StubTranscriber → TransformersTranscriber)
+**Interfaces:** Produces: TransformersTranscriber implements TranscriberPort(内部 worker 化留 T8)
+- [ ] transformers.js v3 pipeline(ASR)加载 `Xenova/whisper-tiny`(q8),版本 pin
+- [ ] 下载进度回调 → ModelStatus 组件真实进度条;Cache API 命中显示"已就绪"
+- [ ] 首屏不加载模型:首次点击"转写"才触发
+- **验收(浏览器):** 首次转写:下载进度条 → 转写 3s 正弦波(spike 音频)有输出;刷新页面 → "已就绪"零下载
+- **Commit:** `feat(models): T6 transformers.js 加载与缓存流程`
+
+### Task 7: 模型选择领域规则(能力检测 + 降级,TDD)
+**Files:** Create: `src/domain/ModelLadder.ts` Test: `src/domain/ModelLadder.test.ts`
+Modify: `src/adapters/TransformersTranscriber.ts`
+- [ ] 失败测试:规则表 — WebGPU+desktop→base q8;无 WebGPU→tiny q8;mobile→tiny;手动覆盖优先
+- [ ] 实现:`pickModel(capability, override)` 纯函数;失败测试→过
+- [ ] WebGPU adapter 检测 + deviceMemory + UA 移动端判定接入
+- [ ] 推理 OOM 时自动降 tiny 并提示(规则:错误含 memory → 降档一次)
+- **验收:** `npm run test` 绿;本机浏览器显示所选档位与理由;强制 OOM 场景(手动选 small+超大文件)触发降档文案
+- **Commit:** `feat(models): T7 设备自适应选型与 OOM 降级规则`
+
+---
+
+## 阶段 3:推理(先流程,后规则)
+
+### Task 8: Worker 真实转写(小文件端到端)
+**Files:** Create: `src/worker/transcribe.worker.ts` Modify: `TransformersTranscriber.ts`
+- [ ] pipeline 移入 Web Worker(主线程零阻塞);postMessage 协议:load/progress/segment/done/error
+- [ ] 真 wav(≤1min)端到端真转写(先不分块、无流式)
+- **验收(浏览器):** 拖 30s 真语音 wav → 出正确文字稿;转写期间主线程拖动页面不卡顿
+- **Commit:** `feat(transcriber): T8 Worker 内真实转写端到端`
+
+### Task 9: 分块流式与时间戳规则(TDD)
+**Files:** Modify: `src/worker/transcribe.worker.ts` Test: `src/domain/ChunkPlan.test.ts`
+- [ ] 失败测试:ChunkPlan 纯函数 — 时长→30s 窗口+5s 重叠的计划表;时间戳跨窗口重映射单调递增
+- [ ] 实现 ChunkPlan;失败测试→过;worker 按 plan 分块、逐段 postMessage(流式出字)
+- [ ] 规则:相邻段重叠去重(重叠区文本相同则合并);语言=自动检测并显示
+- **验收:** 拖 3 分钟文件 → 段落逐步出现;SRT 预览时间码单调递增无重叠;句子无截断感
+- **Commit:** `feat(transcriber): T9 30s 分块流式转写与时间戳连续性规则`
+
+---
+
+## 阶段 4:导出(先流程,后领域规则)
+
+### Task 10: TXT 导出真实化
+**Files:** Modify: `src/adapters/RealExporter.ts`(新建,implements ExporterPort,先只实现 toTxt)
+Modify: `src/App.tsx`
+- [ ] toTxt:标题行 + 逐段时间戳 + 文本;Blob 下载;剪贴板复制
+- **验收:** 真转写结果复制/下载,打开 txt 内容与面板一致
+- **Commit:** `feat(export): T10 TXT 导出与剪贴板`
+
+### Task 11: SRT/VTT 生成器领域规则(TDD)
+**Files:** Create: `src/domain/SubtitleFormatter.ts` Test: `src/domain/SubtitleFormatter.test.ts`
+Modify: `RealExporter.ts`(toSrt/toVtt 换真)
+- [ ] 失败测试:时间码格式 `hh:mm:ss,mmm`(SRT)/`hh:mm:ss.mmm`(VTT);段号从 1;
+      多行文本;0 段→空串;结束时间<开始时间→抛错
+- [ ] 实现;失败测试→过(至少 8 个用例)
+- **验收:** 导出 SRT 导入 VLC 字幕正常显示(手工验证一次,截图入 PR)
+- **Commit:** `test(export): T11 SRT/VTT 生成器规则与 8 个边界用例`
+
+---
+
+## 阶段 5:站点与信任层
+
+### Task 12: /benchmarks/ 页(三张表)
+**Files:** Create: `src/pages/Benchmarks.tsx` `src/data/benchmarks.ts` `tools/bench/*.py`(脚本入库)
+- [ ] 表1 设备速度(含你 Mac 实测行:tiny q8 / 11.4x);表2 WER(标准 4 音频,标注"待测"诚实占位);
+      表3 竞品对比(免费额度/上传/注册/说话人分离)
+- [ ] 页面注明测试方法与脚本路径(可复现)
+- **验收:** 页面三表渲染;`tools/bench/` 脚本可重跑出表1数据
+- **Commit:** `feat(site): T12 基准数据页与方法论公开`
+
+### Task 13: 隐私/架构页 + 信任组件
+**Files:** Create: `src/pages/Privacy.tsx` `src/components/PrivacyBadge.tsx`
+- [ ] 隐私页:数据流图(音频→内存→文字,无网络请求清单);"无账号/无遥测"承诺
+- [ ] PrivacyBadge 常驻工具页("音频永不离开你的浏览器")
+- **验收:** 页面在无网络(DevTools offline)下仍可完成一次转写
+- **Commit:** `feat(site): T13 隐私页与离线能力验证`
+
+### Task 14: SEO 基础
+**Files:** Modify: `index.html` Create: `public/sitemap.xml` `public/robots.txt` `src/pages/*` 的 meta
+- [ ] 5 个长尾页骨架(title/H1 对位:with-timestamps / interview-free / m4a / wav / mp4;正文先占位框架)
+- [ ] sitemap + robots + OG 标签
+- **验收:** Lighthouse SEO ≥ 90;sitemap 含全部页面
+- **Commit:** `feat(site): T14 SEO 基础与 5 个长尾页骨架`
+
+---
+
+## 阶段 6:发布
+
+### Task 15: 部署上线
+**Files:** Modify: `.github/workflows/deploy.yml` CNAME
+- [ ] Actions 部署到 GH Pages;scryba.ai DNS 配置;HTTPS 强制
+- [ ] 线上跑一遍端到端(真实 m4a → SRT)
+- **验收:** 手机 + 桌面各完成一次真实转写;Lighthouse 性能 ≥ 85
+- **Commit:** `chore(deploy): T15 上线 scryba.ai`
+
+### Task 16: 发布物料包
+**Files:** Create: `docs/launch/` (PH 文案/HN Show HN 文案/Reddit r/ActLikeIt 帖子/README.md 完整版)
+- [ ] README:是什么/为什么/如何自托管/基准表链接/致谢 transformers.js
+- [ ] PH 标题候选 ×3、HN Show HN 首段、Reddit 帖(按社区规范)
+- **验收:** docs/launch/ 四份物料齐备,他人可照帖发布
+- **Commit:** `docs(launch): T16 发布物料包`
+
+---
+
+## Backlog(明确不在本轮;有触发信号再排期)
+
+| 项 | 触发信号 |
+|---|---|
+| mp4 抽音频(ffmpeg.wasm + coi-serviceworker) | mp4 页上线需求 |
+| VAD 静音切除(时间轴重映射) | 长文件用户占比 >20% |
+| ITN/标点(MoonBit 模块,JS 参照先行) | 转写质量投诉 |
+| 云端 large-v3 积分包 | 撞天花板会话 >15% |
+| 模型镜像(R2/jsDelivr) | 大陆用户占比显著 |
+| rabbita 前端实验 | moonbit-learn 有空档 |
+
+## 验收总纲(Definition of Done)
+
+- [ ] 无网络状态完成一次真实转写(隐私承诺可证伪)
+- [ ] 你 Mac + 一台手机各完成一次真实转写
+- [ ] /benchmarks/ 数据全部可溯源到脚本
+- [ ] GSC 提交 sitemap;2 周后复核格式词曝光
