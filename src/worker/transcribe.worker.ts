@@ -14,7 +14,10 @@
  */
 import { pipeline, env } from "@huggingface/transformers";
 import { downgrade, shouldDowngradeOnError } from "../domain/ModelLadder";
+import { mergeChunkSegments, planChunks, remapSegment } from "../domain/ChunkPlan";
 import type { ModelId, Segment, Transcript } from "../domain/types";
+
+const SAMPLE_RATE = 16000;
 
 // GitHub Pages 无本地模型目录;权重经 HF CDN,缓存走浏览器 Cache API
 env.allowLocalModels = false;
@@ -45,6 +48,9 @@ interface AsrPipeline {
     chunks?: { timestamp: [number, number | null]; text: string }[];
   }>;
 }
+
+/** 窗口推理输出结构 */
+type PipelineOutput = Awaited<ReturnType<AsrPipeline>>;
 
 /** 与 DOM/WebWorker 双 lib 共存的类型安全通道 */
 interface WorkerCtx {
@@ -90,10 +96,9 @@ async function runPipeline(pcm: Float32Array) {
   return instance(pcm, { return_timestamps: true });
 }
 
-async function transcribe(pcm: Float32Array, durationSec: number): Promise<void> {
-  let output;
+async function transcribeWindow(pcm: Float32Array): Promise<PipelineOutput> {
   try {
-    output = await runPipeline(pcm);
+    return await runPipeline(pcm);
   } catch (err) {
     // 规则:错误含 memory → 降档一次重试(tiny 到底则原样抛出)
     const next = loadedModel && shouldDowngradeOnError(String(err)) ? downgrade(loadedModel) : null;
@@ -105,24 +110,50 @@ async function transcribe(pcm: Float32Array, durationSec: number): Promise<void>
     instance = undefined;
     loadedModel = undefined;
     await load(next);
-    output = await runPipeline(pcm);
+    return runPipeline(pcm);
   }
+}
 
-  const segments: Segment[] = (
-    output.chunks ?? [{ timestamp: [0, durationSec], text: output.text }]
+/** 窗口推理输出 → 局部段(局部时间戳,秒) */
+function outputToSegments(
+  output: { text: string; chunks?: { timestamp: [number, number | null]; text: string }[] },
+  windowSec: number
+): Segment[] {
+  return (
+    output.chunks ?? [{ timestamp: [0, windowSec], text: output.text }]
   ).map((chunk) => ({
     start: chunk.timestamp[0],
-    end: chunk.timestamp[1] ?? durationSec,
+    end: chunk.timestamp[1] ?? windowSec,
     text: chunk.text.trim(),
   }));
+}
+
+async function transcribe(pcm: Float32Array, durationSec: number): Promise<void> {
+  // T9:30s 窗口 + 5s 重叠分块;逐窗推理、逐段推送(流式出字)
+  const plan = planChunks(durationSec);
+  let merged: Segment[] = [];
+
+  for (const window of plan) {
+    const from = Math.floor(window.start * SAMPLE_RATE);
+    const to = Math.floor(window.end * SAMPLE_RATE);
+    const slice = pcm.slice(from, to);
+
+    const output = await transcribeWindow(slice);
+    const local = outputToSegments(output, window.end - window.start);
+    const global = local
+      .map((s) => remapSegment(s, window.start))
+      .filter((s) => s.text.length > 0);
+
+    const before = merged.length;
+    merged = mergeChunkSegments(merged, global);
+    for (const segment of merged.slice(before)) report({ type: "segment", segment });
+  }
 
   const transcript: Transcript = {
-    segments,
-    language: "auto",
+    segments: merged,
+    language: "auto", // Whisper 自动检测;UI 显示 auto
     durationSec,
   };
-
-  for (const segment of segments) report({ type: "segment", segment });
   report({ type: "result", transcript });
 }
 

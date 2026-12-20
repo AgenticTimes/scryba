@@ -142,11 +142,11 @@ Modify: `src/adapters/TransformersTranscriber.ts`
 - **验收(浏览器):** 拖 30s 真语音 wav → 出正确文字稿;转写期间主线程拖动页面不卡顿
 - **Commit:** `feat(transcriber): T8 Worker 内真实转写端到端`
 
-### Task 9: 分块流式与时间戳规则(TDD)
+### Task 9: 分块流式与时间戳规则(TDD)⏳ 代码完成,待浏览器手工验收
 **Files:** Modify: `src/worker/transcribe.worker.ts` Test: `src/domain/ChunkPlan.test.ts`
-- [ ] 失败测试:ChunkPlan 纯函数 — 时长→30s 窗口+5s 重叠的计划表;时间戳跨窗口重映射单调递增
-- [ ] 实现 ChunkPlan;失败测试→过;worker 按 plan 分块、逐段 postMessage(流式出字)
-- [ ] 规则:相邻段重叠去重(重叠区文本相同则合并);语言=自动检测并显示
+- [x] 失败测试:ChunkPlan 纯函数 — 时长→30s 窗口+5s 重叠的计划表;时间戳跨窗口重映射单调递增
+- [x] 实现 ChunkPlan;失败测试→过;worker 按 plan 分块、逐段 postMessage(流式出字)
+- [x] 规则:相邻段重叠去重(重叠区文本相同则合并);语言=自动检测并显示(auto)
 - **验收:** 拖 3 分钟文件 → 段落逐步出现;SRT 预览时间码单调递增无重叠;句子无截断感
 - **Commit:** `feat(transcriber): T9 30s 分块流式转写与时间戳连续性规则`
 
