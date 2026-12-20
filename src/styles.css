@@ -203,3 +203,65 @@ body {
   color: #fbbf24; /* amber-400 */
   font-size: 0.85rem;
 }
+
+
+/* ——— T12:benchmarks 多页 ——— */
+
+.page--left {
+  align-items: flex-start;
+  justify-content: flex-start;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem;
+}
+
+.page--left h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.method {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.method-list {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.method-list code,
+.method code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.8rem;
+  color: var(--accent);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+th,
+td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  text-align: left;
+}
+
+th {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+td .pending {
+  color: var(--text-faint);
+  font-style: italic;
+}

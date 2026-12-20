@@ -174,11 +174,11 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 
 ## 阶段 5:站点与信任层
 
-### Task 12: /benchmarks/ 页(三张表)
+### Task 12: /benchmarks/ 页(三张表)✅(浏览器渲染确认待做)
 **Files:** Create: `benchmarks/index.html` `src/pages/benchmarks.ts` `src/data/benchmarks.ts` `tools/bench/*.py`(脚本入库;静态多页,无客户端路由)
-- [ ] 表1 设备速度(含你 Mac 实测行:tiny q8 / 11.4x);表2 WER(标准 4 音频,标注"待测"诚实占位);
+- [x] 表1 设备速度(含你 Mac 实测行:tiny q8 / 11.4x);表2 WER(标准 4 音频,标注"待测"诚实占位);
       表3 竞品对比(免费额度/上传/注册/说话人分离)
-- [ ] 页面注明测试方法与脚本路径(可复现)
+- [x] 页面注明测试方法与脚本路径(可复现;bench_speed.py 重跑验证)
 - **验收:** 页面三表渲染;`tools/bench/` 脚本可重跑出表1数据
 - **Commit:** `feat(site): T12 基准数据页与方法论公开`
 

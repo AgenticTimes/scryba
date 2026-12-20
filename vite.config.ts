@@ -7,5 +7,12 @@ export default defineConfig({
   base: "/",
   build: {
     target: "es2022",
+    // 静态多页(无客户端路由):/ 与 /benchmarks/ 各自独立入口
+    rollupOptions: {
+      input: {
+        main: "index.html",
+        benchmarks: "benchmarks/index.html",
+      },
+    },
   },
 });

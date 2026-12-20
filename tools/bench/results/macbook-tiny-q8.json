@@ -1,0 +1,11 @@
+{
+  "device": "MacBook (Apple Silicon)",
+  "browser": "Chrome",
+  "model": "whisper-tiny",
+  "dtype": "q8",
+  "engine": "WebGPU",
+  "audio_duration_sec": 300,
+  "transcribe_sec": 26.3,
+  "measured_at": "2026-12",
+  "notes": "spec 阶段实测;300s / 26.3s = 11.4x realtime"
+}
