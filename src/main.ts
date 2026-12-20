@@ -3,6 +3,8 @@
 import { BrowserDecoder } from "./adapters/BrowserDecoder";
 import { StubExporter } from "./adapters/stubs/StubExporter";
 import { TransformersTranscriber } from "./adapters/TransformersTranscriber";
+import { detectDeviceCapability, parseModelOverride, pickModel } from "./domain/ModelLadder";
+import type { ModelId } from "./domain/types";
 import { createDropZone } from "./components/DropZone";
 import { createExportBar } from "./components/ExportBar";
 import { createModelStatus } from "./components/ModelStatus";
@@ -13,7 +15,7 @@ type State = "idle" | "decoding" | "loading-model" | "transcribing" | "done" | "
 const decoder = new BrowserDecoder({
   mobile: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),
 });
-const transcriber = new TransformersTranscriber(); // T6:固定 tiny;T7 起按设备能力选档
+const transcriber = new TransformersTranscriber();
 const exporter = new StubExporter();
 
 const app = document.querySelector<HTMLDivElement>("#app");
@@ -38,8 +40,11 @@ statusEl.className = "status";
 statusEl.dataset.testid = "status";
 statusEl.textContent = "state: idle";
 
+// T7:设备自适应选型(手动覆盖 ?model= 优先)
+let activeModel: ModelId = pickModel(await detectDeviceCapability(), parseModelOverride(new URLSearchParams(location.search).get("model")));
+
 const modelStatus = createModelStatus();
-modelStatus.setModel("tiny (q8)"); // T7:按设备能力自适应
+modelStatus.setModel(`${activeModel} (q8)`);
 
 const dropzone = createDropZone(handleFile);
 const panel = createTranscriptPanel();
@@ -49,12 +54,16 @@ const errorEl = document.createElement("p");
 errorEl.className = "error";
 errorEl.hidden = true;
 
+const noticeEl = document.createElement("p");
+noticeEl.className = "notice";
+noticeEl.hidden = true;
+
 const footer = document.createElement("footer");
 footer.className = "footer";
 footer.textContent = "T6 real engine (whisper-tiny q8) · runs 100% in your browser";
 
 app.classList.add("page");
-app.append(title, tagline, statusEl, modelStatus.el, dropzone, panel.el, exportBar.el, errorEl, footer);
+app.append(title, tagline, statusEl, modelStatus.el, dropzone, panel.el, exportBar.el, errorEl, noticeEl, footer);
 
 // ——— 状态机 ———
 function setState(next: State): void {
@@ -73,7 +82,9 @@ async function handleFile(file: File): Promise<void> {
 
     setState("loading-model");
     panel.el.hidden = true;
-    await transcriber.load("tiny", (ratio) => modelStatus.showProgress(ratio));
+    transcriber.lastDowngradeNotice = null;
+    noticeEl.hidden = true;
+    await transcriber.load(activeModel, (ratio) => modelStatus.showProgress(ratio));
     modelStatus.ready(transcriber.lastLoadWasCached); // 缓存命中 → "已就绪"零下载
 
     setState("transcribing");
@@ -82,6 +93,14 @@ async function handleFile(file: File): Promise<void> {
     );
     panel.showTranscript(transcript);
     exportBar.enable(transcript);
+
+    // OOM 自动降档:提示用户实际使用的档位
+    if (transcriber.lastDowngradeNotice) {
+      activeModel = "tiny";
+      modelStatus.setModel("tiny (q8) — downgraded");
+      noticeEl.textContent = transcriber.lastDowngradeNotice;
+      noticeEl.hidden = false;
+    }
 
     setState("done");
   } catch (err) {

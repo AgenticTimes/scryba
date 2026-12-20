@@ -193,3 +193,13 @@ body {
   color: #4ade80; /* green-400 */
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
 }
+
+
+/* ——— T7:降档提示 ——— */
+
+.notice {
+  margin-top: 1rem;
+  max-width: 36rem;
+  color: #fbbf24; /* amber-400 */
+  font-size: 0.85rem;
+}

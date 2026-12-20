@@ -121,13 +121,13 @@ Modify: `src/main.ts`(StubTranscriber → TransformersTranscriber)
 - **验收(浏览器):** 首次转写:下载进度条 → 转写 3s 正弦波(spike 音频)有输出;刷新页面 → "已就绪"零下载
 - **Commit:** `feat(models): T6 transformers.js 加载与缓存流程`
 
-### Task 7: 模型选择领域规则(能力检测 + 降级,TDD)
+### Task 7: 模型选择领域规则(能力检测 + 降级,TDD)✅
 **Files:** Create: `src/domain/ModelLadder.ts` Test: `src/domain/ModelLadder.test.ts`
 Modify: `src/adapters/TransformersTranscriber.ts`
-- [ ] 失败测试:规则表 — WebGPU+desktop→base q8;无 WebGPU→tiny q8;mobile→tiny;手动覆盖优先
-- [ ] 实现:`pickModel(capability, override)` 纯函数;失败测试→过
-- [ ] WebGPU adapter 检测 + deviceMemory + UA 移动端判定接入
-- [ ] 推理 OOM 时自动降 tiny 并提示(规则:错误含 memory → 降档一次)
+- [x] 失败测试:规则表 — WebGPU+desktop→base q8;无 WebGPU→tiny q8;mobile→tiny;手动覆盖优先
+- [x] 实现:`pickModel(capability, override)` 纯函数;失败测试→过(10 用例)
+- [x] WebGPU adapter 检测 + deviceMemory + UA 移动端判定接入(?model= 手动覆盖)
+- [x] 推理 OOM 时自动降档并提示(错误含 memory → 降档一次:small→base→tiny)
 - **验收:** `npm run test` 绿;本机浏览器显示所选档位与理由;强制 OOM 场景(手动选 small+超大文件)触发降档文案
 - **Commit:** `feat(models): T7 设备自适应选型与 OOM 降级规则`
 

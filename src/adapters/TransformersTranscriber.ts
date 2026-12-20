@@ -1,3 +1,4 @@
+import { downgrade, shouldDowngradeOnError } from "../domain/ModelLadder";
 import type { TranscriberPort } from "../domain/ports";
 import type { DecodedAudio, ModelId, Segment, Transcript } from "../domain/types";
 
@@ -42,6 +43,8 @@ export class TransformersTranscriber implements TranscriberPort {
   private loadedModel?: ModelId;
   /** 最近一次 load 是否零下载(Cache API 命中)——供 UI 显示"已就绪" */
   lastLoadWasCached = false;
+  /** 最近一次 OOM 自动降档的用户可见文案;无降档为 null */
+  lastDowngradeNotice: string | null = null;
 
   async load(
     model: ModelId,
@@ -81,10 +84,20 @@ export class TransformersTranscriber implements TranscriberPort {
     onSegment?: (segment: Segment) => void
   ): Promise<Transcript> {
     if (!this.pipeline) await this.load(this.loadedModel ?? "tiny");
-    const pipe = this.pipeline; // 局部别名:TS 无法跨 await 收窄成员
-    if (!pipe) throw new Error("ASR pipeline failed to initialize");
 
-    const output = await pipe(audio.pcm, { return_timestamps: true });
+    let output;
+    try {
+      output = await this.runPipeline(audio);
+    } catch (err) {
+      // 规则:错误含 memory → 降档一次重试(Tiny 到底则原样抛出)
+      const current = this.loadedModel;
+      const next = current && shouldDowngradeOnError(String(err)) ? downgrade(current) : null;
+      if (!next) throw err;
+      this.lastDowngradeNotice =
+        `Out of memory on ${current} — switched down to ${next} (q8).`;
+      await this.resetTo(next);
+      output = await this.runPipeline(audio);
+    }
 
     const segments: Segment[] = (
       output.chunks ?? [{ timestamp: [0, audio.durationSec], text: output.text }]
@@ -97,5 +110,18 @@ export class TransformersTranscriber implements TranscriberPort {
     for (const segment of segments) onSegment?.(segment);
 
     return { segments, language: "auto", durationSec: audio.durationSec };
+  }
+
+  private async runPipeline(audio: DecodedAudio) {
+    const pipe = this.pipeline; // 局部别名:TS 无法跨 await 收窄成员
+    if (!pipe) throw new Error("ASR pipeline failed to initialize");
+    return pipe(audio.pcm, { return_timestamps: true });
+  }
+
+  /** 强制切换模型:清空幂等状态后重载(OOM 后的原地降档) */
+  private async resetTo(model: ModelId): Promise<void> {
+    this.pipeline = undefined;
+    this.loadedModel = undefined;
+    await this.load(model);
   }
 }
