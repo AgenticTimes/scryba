@@ -9,7 +9,9 @@ import { createTranscriptPanel } from "./components/TranscriptPanel";
 
 type State = "idle" | "decoding" | "loading-model" | "transcribing" | "done" | "error";
 
-const decoder = new BrowserDecoder();
+const decoder = new BrowserDecoder({
+  mobile: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent),
+});
 const transcriber = new StubTranscriber();
 const exporter = new StubExporter();
 

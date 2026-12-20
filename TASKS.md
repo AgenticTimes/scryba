@@ -97,7 +97,7 @@ Modify: `src/main.ts`(换掉 StubDecoder)
 - **验收(浏览器):** 拖入真 mp3 → 面板显示真实时长(±0.5s);拖入 .txt → 显示格式错误
 - **Commit:** `feat(decoder): T4 真实文件接入与 m4a 解码 spike`
 
-### Task 5: 解码领域规则(重采样 + 业务规则,TDD)
+### Task 5: 解码领域规则(重采样 + 业务规则,TDD)⏳ 代码完成,待浏览器手工验收
 **Files:** Create: `src/adapters/Resampler.ts` Test: `src/adapters/Resampler.test.ts`
 Modify: `src/adapters/BrowserDecoder.ts`
 - [ ] 失败测试:48kHz 立体声 → 16kHz 单声道(长度=秒数×16000;左右声道平均)

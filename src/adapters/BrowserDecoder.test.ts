@@ -5,7 +5,7 @@ import { mixToMono } from "./BrowserDecoder";
 function fakeBuffer(channels: number[][]): {
   numberOfChannels: number;
   length: number;
-  getChannelData(c: number): Float32Array;
+  getChannelData(c: number): Float32Array<ArrayBuffer>;
 } {
   const data = channels.map((ch) => Float32Array.from(ch));
   return {
