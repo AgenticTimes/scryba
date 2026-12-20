@@ -30,7 +30,7 @@
 
 ## 阶段 0:Stub 端到端打通(先让假数据流过全流程)
 
-### Task 0: 仓库脚手架
+### Task 0: 仓库脚手架 ✅
 **Files:** Create: `package.json` `index.html` `src/main.tsx` `src/App.tsx` `src/index.css`
 `vitest.config.ts` `.github/workflows/deploy.yml` `CNAME`
 - [ ] Vite+React18+TS+Tailwind 脚手架,vitest 就绪
