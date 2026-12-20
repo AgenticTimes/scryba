@@ -161,12 +161,12 @@ Modify: `src/main.ts`
 - **验收:** 真转写结果复制/下载,打开 txt 内容与面板一致
 - **Commit:** `feat(export): T10 TXT 导出与剪贴板`
 
-### Task 11: SRT/VTT 生成器领域规则(TDD)
+### Task 11: SRT/VTT 生成器领域规则(TDD)✅(VLC 字幕手工验证待做)
 **Files:** Create: `src/domain/SubtitleFormatter.ts` Test: `src/domain/SubtitleFormatter.test.ts`
 Modify: `RealExporter.ts`(toSrt/toVtt 换真)
-- [ ] 失败测试:时间码格式 `hh:mm:ss,mmm`(SRT)/`hh:mm:ss.mmm`(VTT);段号从 1;
-      多行文本;0 段→空串;结束时间<开始时间→抛错
-- [ ] 实现;失败测试→过(至少 8 个用例)
+- [x] 失败测试:时间码格式 `hh:mm:ss,mmm`(SRT)/`hh:mm:ss.mmm`(VTT);段号从 1;
+      多行文本(42 字符按词换行);0 段→空串;结束时间<开始时间→抛 RangeError
+- [x] 实现;失败测试→过(11 个用例)
 - **验收:** 导出 SRT 导入 VLC 字幕正常显示(手工验证一次,截图入 PR)
 - **Commit:** `test(export): T11 SRT/VTT 生成器规则与 8 个边界用例`
 
