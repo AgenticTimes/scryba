@@ -196,6 +196,22 @@ body {
   margin: 0;
 }
 
+/* MP-3:不确定进度形态 —— 透明度呼吸表达"进行中、无量化" */
+.progress--pulse .progress-bar {
+  animation: progress-breathe 1.2s ease-in-out infinite;
+}
+
+@keyframes progress-breathe {
+  0% { opacity: 0.25; }
+  50% { opacity: 0.9; }
+  100% { opacity: 0.25; }
+}
+
+.model-status-hint {
+  color: var(--text-faint);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
 .model-status-badge {
   color: #4ade80; /* green-400 */
   font-family: ui-monospace, "SF Mono", Menlo, monospace;

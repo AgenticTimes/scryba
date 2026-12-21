@@ -109,8 +109,15 @@ async function handleFile(file: File): Promise<void> {
     panel.el.hidden = true;
     transcriber.lastDowngradeNotice = null;
     noticeEl.hidden = true;
+    // MP-3(D1):进入加载即脉动,下载事件到达后切确定条,100% 后切"initializing…"直到就绪;
+    // 缓存命中(无 progress 事件)全程保持脉动,不再静默
+    modelStatus.showIndeterminate("loading…");
     await capabilityReady; // 选型探测完成后再上模型(手动覆盖始终即时生效)
-    await transcriber.load(activeModel, (ratio) => modelStatus.showProgress(ratio));
+    await transcriber.load(activeModel, (ratio) =>
+      ratio < 1
+        ? modelStatus.showProgress(ratio)
+        : modelStatus.showIndeterminate("initializing…")
+    );
     modelStatus.ready(transcriber.lastLoadWasCached); // 缓存命中 → "已就绪"零下载
 
     setState("transcribing");
