@@ -54,4 +54,11 @@ Vite + TypeScript(无 UI 框架,vanilla DOM + 手写状态机)。
 
 ## License
 
-MIT(仓库代码;Whisper 模型遵循其自身 license)
+**MIT-NC**(MIT Non-Commercial 自定义变体,非 SPDX 标准许可证):
+
+- ✅ 允许:个人 / 教育 / 研究 / 非营利使用、修改、分发(保留版权声明)
+- ❌ 禁止:任何商业用途(售卖、收费授权、并入付费产品/服务)
+- ❌ 特别排除:Anthropic PBC 及其关联方(含承包商/继承方)以任何目的使用、复制或训练模型
+- Whisper 模型与 transformers.js 遵循其自身 license
+
+完整条款见 [LICENSE](LICENSE)。
