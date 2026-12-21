@@ -41,13 +41,19 @@ statusEl.className = "status";
 statusEl.dataset.testid = "status";
 statusEl.textContent = "state: idle";
 
-// T7:设备自适应选型(手动覆盖 ?model= 优先)
-let activeModel: ModelId = pickModel(await detectDeviceCapability(), parseModelOverride(new URLSearchParams(location.search).get("model")));
+// T7:设备自适应选型(手动覆盖 ?model= 优先);WebGPU 探测不阻塞首屏(T15 TBT),
+// 首帧占位 tiny,探测完成后按设备落档并刷新 ModelStatus
+const modelOverride = parseModelOverride(new URLSearchParams(location.search).get("model"));
+let activeModel: ModelId = modelOverride ?? "tiny";
 
 const privacyBadge = createPrivacyBadge();
 
 const modelStatus = createModelStatus();
 modelStatus.setModel(`${activeModel} (q8)`);
+const capabilityReady: Promise<void> = detectDeviceCapability().then((cap) => {
+  activeModel = pickModel(cap, modelOverride);
+  modelStatus.setModel(`${activeModel} (q8)`);
+});
 
 const dropzone = createDropZone(handleFile);
 const panel = createTranscriptPanel();
@@ -103,6 +109,7 @@ async function handleFile(file: File): Promise<void> {
     panel.el.hidden = true;
     transcriber.lastDowngradeNotice = null;
     noticeEl.hidden = true;
+    await capabilityReady; // 选型探测完成后再上模型(手动覆盖始终即时生效)
     await transcriber.load(activeModel, (ratio) => modelStatus.showProgress(ratio));
     modelStatus.ready(transcriber.lastLoadWasCached); // 缓存命中 → "已就绪"零下载
 

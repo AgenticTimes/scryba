@@ -24,7 +24,7 @@ type WorkerOutbound =
   | { type: "error"; phase: "load" | "transcribe"; message: string };
 
 export class TransformersTranscriber implements TranscriberPort {
-  private readonly worker: Worker;
+  private worker?: Worker; // 惰性构造:871KB 引擎包不进首屏(首次 load 才起 worker,T15 TBT)
   private progressCb?: (ratio: number) => void;
   private segmentCb?: (segment: Segment) => void;
   private loadResolve?: () => void;
@@ -37,16 +37,19 @@ export class TransformersTranscriber implements TranscriberPort {
   /** 最近一次 OOM 自动降档的用户可见文案;无降档为 null */
   lastDowngradeNotice: string | null = null;
 
-  constructor() {
-    this.worker = new Worker(new URL("../worker/transcribe.worker.ts", import.meta.url), {
-      type: "module",
-    });
-    this.worker.onmessage = (e: MessageEvent<WorkerOutbound>) => this.route(e.data);
-    this.worker.onerror = (e) => {
-      const err = new Error(`worker error: ${e.message || "unknown"}`);
-      this.loadReject?.(err);
-      this.transcribeReject?.(err);
-    };
+  private ensureWorker(): Worker {
+    if (!this.worker) {
+      this.worker = new Worker(new URL("../worker/transcribe.worker.ts", import.meta.url), {
+        type: "module",
+      });
+      this.worker.onmessage = (e: MessageEvent<WorkerOutbound>) => this.route(e.data);
+      this.worker.onerror = (e) => {
+        const err = new Error(`worker error: ${e.message || "unknown"}`);
+        this.loadReject?.(err);
+        this.transcribeReject?.(err);
+      };
+    }
+    return this.worker;
   }
 
   private route(msg: WorkerOutbound): void {
@@ -76,7 +79,7 @@ export class TransformersTranscriber implements TranscriberPort {
 
   private send(msg: WorkerInbound, transfer?: Transferable[]): void {
     // DOM Worker.postMessage 走 StructuredSerializeOptions 选项对象
-    this.worker.postMessage(msg, transfer ? { transfer } : undefined);
+    this.ensureWorker().postMessage(msg, transfer ? { transfer } : undefined);
   }
 
   async load(model: ModelId, onProgress?: (ratio: number) => void): Promise<void> {
@@ -107,6 +110,7 @@ export class TransformersTranscriber implements TranscriberPort {
 
   /** 终止 Worker(页面卸载/重置时可选调用) */
   terminate(): void {
-    this.worker.terminate();
+    this.worker?.terminate();
+    this.worker = undefined;
   }
 }
