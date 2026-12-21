@@ -74,19 +74,25 @@ async function load(model: ModelId): Promise<void> {
     return;
   }
 
-  // 聚合各权重文件下载字节 → 总体 0~1;零下载 = Cache API 命中
+  // 聚合各权重文件下载字节 → 总体 0~1;零下载/瞬时突发 = Cache API 命中
   const files = new Map<string, { loaded: number; total: number }>();
   let sawDownload = false;
-  let maxRatio = 0; // 单调钳制:文件分批 initiate 时 total 增大会造成 ratio 回退
+  let firstProgressAt = 0;
+  let lastProgressAt = 0;
   const progress_callback = (e: ProgressEvent): void => {
     if (e.status === "progress" && e.file && e.total) {
       sawDownload = true;
+      const now = Date.now();
+      if (!firstProgressAt) firstProgressAt = now;
+      lastProgressAt = now;
       files.set(e.file, { loaded: e.loaded ?? 0, total: e.total });
       const loaded = [...files.values()].reduce((s, f) => s + f.loaded, 0);
       const total = [...files.values()].reduce((s, f) => s + f.total, 0);
       if (total > 0) {
-        maxRatio = Math.max(maxRatio, Math.min(loaded / total, 1));
-        report({ type: "progress", ratio: maxRatio });
+        // MP-3 修正:裸聚合比,无单调钳制 —— 原钳制在并行下载下会被"小文件先完成"
+        // 的瞬时 sum=1 锁死在 100%(实测 4170/4170 事件全为 1),进度条从假死变真实爬升;
+        // 新文件加入 map 造成的微小回退由 UI width transition(.1s)平滑
+        report({ type: "progress", ratio: Math.min(loaded / total, 1) });
       }
     }
   };
@@ -97,7 +103,10 @@ async function load(model: ModelId): Promise<void> {
   })) as unknown as AsrPipeline;
 
   loadedModel = model;
-  report({ type: "load-done", cached: !sawDownload });
+  // transformers 对 Cache 命中也发 loaded=total 的瞬时 progress 事件,
+  // 故"缓存直读"= 无事件,或进度事件时间窗 <300ms(真实网络不可能 300ms 拉完 20MB+)
+  const cached = !sawDownload || lastProgressAt - firstProgressAt < 300;
+  report({ type: "load-done", cached });
 }
 
 async function runPipeline(pcm: Float32Array) {

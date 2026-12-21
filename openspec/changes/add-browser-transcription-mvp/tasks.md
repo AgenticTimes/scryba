@@ -28,7 +28,7 @@
 ## 4. 推理
 
 - [x] 4.1 Worker 真实转写:pipeline 移入 Web Worker,postMessage 协议 load/progress/segment/done/error;≤1min wav 端到端真转写(暂不分块)。验证:30s wav 出正确文字;转写中页面滚动不卡。`feat(transcriber): T8`(E2E:真 wav→done,控制台零 pageerror)
-- [x] 4.2 分块流式与时间戳规则(TDD):ChunkPlan 纯函数(30s 窗口+5s 重叠+跨窗重映射单调);worker 按 plan 逐段流式;相邻重叠去重;语言检测显示。验证:3 分钟文件分段逐步出现,SRT 预览时间码单调。`feat(transcriber): T9`(61aed6a + 修复 7f6ca04;E2E H:200s→9 窗口,cue [175,200] 证明跨窗重映射,SRT 时间码单调)
+- [x] 4.2 分块流式与时间戳规则(TDD):ChunkPlan 纯函数(30s 窗口+5s 重叠+跨窗重映射单调);worker 按 plan 逐段流式;相邻重叠去重;语言检测显示。验证:3 分钟文件分段逐步出现,SRT 预览时间码单调。`feat(transcriber): T9`(61aed6a + 修复 7f6ca04;E2E H:200s→8 窗[历史"9 窗"系笔误],cue [175,200] 证明跨窗重映射,SRT 时间码单调)
 
 ## 5. 导出
 

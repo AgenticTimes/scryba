@@ -116,7 +116,7 @@ Modify: `src/adapters/BrowserDecoder.ts`
 Modify: `src/main.ts`(StubTranscriber → TransformersTranscriber)
 **Interfaces:** Produces: TransformersTranscriber implements TranscriberPort(内部 worker 化留 T8)
 - [x] transformers.js v3 pipeline(ASR)加载 `Xenova/whisper-tiny`(q8),版本 pin(3.8.1 exact)
-- [x] 下载进度回调 → ModelStatus 组件真实进度条;Cache API 命中显示"已就绪"(E2E:下载进度 17s;二次转写 ready(cached))
+- [x] 下载进度回调 → ModelStatus 组件真实进度条;Cache API 命中显示"已就绪"(E2E:下载进度 17s;二次转写 ready(cached);⚠️ MP-3 发现:进度条自 T6 起被"单调钳制"锁死 100% 假死,已修复为真实爬升)
 - [x] 首屏不加载模型:首次点击"转写"才触发(动态 import,不进首屏包)
 - **验收(浏览器):** 首次转写:下载进度条 → 转写 3s 正弦波(spike 音频)有输出;刷新页面 → "已就绪"零下载
 - **Commit:** `feat(models): T6 transformers.js 加载与缓存流程`
@@ -142,7 +142,7 @@ Modify: `src/adapters/TransformersTranscriber.ts`
 - **验收(浏览器):** 拖 30s 真语音 wav → 出正确文字稿;转写期间主线程拖动页面不卡顿
 - **Commit:** `feat(transcriber): T8 Worker 内真实转写端到端`
 
-### Task 9: 分块流式与时间戳规则(TDD)✅(E2E:200s→9 窗口,末窗偏移 175s 重映射正确,SRT 时间码单调)
+### Task 9: 分块流式与时间戳规则(TDD)✅(E2E:200s→8 窗[起点 0..175,25s 步进;历史"9 窗"系笔误],末窗偏移 175s 重映射正确,SRT 时间码单调)
 **Files:** Modify: `src/worker/transcribe.worker.ts` Test: `src/domain/ChunkPlan.test.ts`
 - [x] 失败测试:ChunkPlan 纯函数 — 时长→30s 窗口+5s 重叠的计划表;时间戳跨窗口重映射单调递增
 - [x] 实现 ChunkPlan;失败测试→过;worker 按 plan 分块、逐段 postMessage(流式出字)
@@ -242,7 +242,7 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [x] fix(main):busy 守卫 —— 管线运行中丢弃新拖入,防单槽 Promise 串话
 - [x] chore:移除阶段 0 Stub(三个端口均已被真实适配器替换,tsc 契约校验兜底);vitest.config 移除 passWithNoTests
 
-## E2E 实证记录(tools/e2e,无头 Chrome,12 项全绿;另列 2 项待真机回填)
+## E2E 实证记录(tools/e2e,无头 Chrome,15 项全绿;另列 2 项待真机回填)
 
 - [x] 页面启动:渲染/隐私徽章/能力检测选档(headless 下选 base q8)
 - [x] .txt → UnsupportedFormatError(T4 错误路径)
@@ -259,3 +259,5 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [x] E2E J:真实语音 m4a(say→AAC,9.153s)拖入 → done,面板 Δ=0.047s,SRT 2 cues 规则全过 + 关键词命中 3/4,VTT 头合法(e2e-prod.mjs P0–P4,5/5;T4/T15 应用路径)
 - [x] VLC SRT 渲染实证:应用导出 SRT 经 VLC 自身渲染器 soverlay 烧录,抽帧 cue 文本/时间码一致(docs/spikes/vlc-srt-render-3s.png;T11 验收)
 - [x] perf(app):首屏瘦身实证 —— worker 惰性构造 + WebGPU 探测移出关键路径,Lighthouse mobile TBT 720ms→0ms,perf 82→100(T15 验收)
+- [x] E2E K:窗口进度 k/n —— 200s→8 窗,1/8→8/8(96 样本单调,done 后隐藏)(MP-2;同时纠正历史"9 窗口"笔误,planChunks 30s 窗/25s 步进真值即 8)
+- [x] E2E L:加载全程反馈 —— 首载脉动"loading…"→确定条(352 观测,爬升至 100%)→脉动"initializing…";reload 缓存路径脉动、零确定条、badge ready(cached);附带修复 T6 单调钳制锁死 100% 隐藏 bug(插桩实证 4170/4170 事件全 1)与 reload 后 badge 误标 downloaded(MP-3/MP-4)

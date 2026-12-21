@@ -13,6 +13,7 @@
 `main.ts` 进入 `loading-model` 时立即显示脉动"loading…"指示;收到 `progress` 事件且 ratio<1 切换为确定进度条;ratio≥1 后切换为脉动"initializing…";`load-done` 显示 ready 徽章。
 - **为什么不在 worker 发 `phase` 事件:** 缓存命中路径收不到任何 progress 事件,worker 无法在 load 开始时区分"将要下载"与"缓存直读",只能靠定时器猜测;UI 侧推导对两条路径天然成立,且协议零改动。
 - **备选否决:** worker 显式 phase 事件(语义更准,但引入定时器 hack 与协议膨胀,收益小)。
+- **实现期发现(2026-12-21,E2E 插桩实证):** worker 聚合进度被 T6 的"单调钳制"锁死——并行下载时小文件先完成使 sum 瞬时=1,`maxRatio=max(1,…)` 此后永远报 1(实测 4170/4170 事件全为 1),"下载进度条"自 T6 起实为 100% 假死,且被本 change 的 ratio≥1 分支放大为"初始化中"误标全程。修正:worker 去钳制报裸聚合比(微小回退由 UI width transition 平滑)——这使 ratio≥1 分支只在真编译期触发,语义归位。附带:transformers 对 Cache 命中也发 loaded=total 瞬时事件,`cached` 判定改为"无事件或进度事件窗 <300ms",修复 reload 后 badge 误标 "downloaded"。
 
 ### D2: 窗口进度复用现有事件流,worker 在每窗口开始前上报(B 项)
 outbound 增加 `{ type: "window-progress"; index: number; total: number }`,在窗口循环 `transcribeWindow` 之前发送;单窗口文件同样发送(1/1,行为一致)。
