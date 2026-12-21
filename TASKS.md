@@ -78,8 +78,8 @@ Test: `src/adapters/stubs/*.test.ts`
 ### Task 3: 端到端打通(全部走 Stub)✅(已被 T8 真实流程 E2E 覆盖)
 **Files:** Create: `src/components/DropZone.ts` `src/components/TranscriptPanel.ts` `src/components/ExportBar.ts`
 Modify: `src/main.ts`(手写状态机 + 直接 DOM)
-- [ ] DropZone(拖拽+点击)→ StubDecoder → StubTranscriber(进度条)→ TranscriptPanel → ExportBar(下载 txt)
-- [ ] 状态机: idle → decoding → loading-model → transcribing → done / error
+- [x] DropZone(拖拽+点击)→ StubDecoder → StubTranscriber(进度条)→ TranscriptPanel → ExportBar(下载 txt)(stub 已按计划移除,流程由真实 E2E 覆盖)
+- [x] 状态机: idle → decoding → loading-model → transcribing → done / error(E2E 全程实证)
 - **验收(浏览器):** 拖入任意文件 → 3 秒后出现 3 段文字稿 → 点下载得到合法 txt;
   控制台无错误;五个状态各出现过
 - **Commit:** `feat(app): T3 Stub 端到端流程打通(拖入→转写→导出)`
@@ -88,22 +88,22 @@ Modify: `src/main.ts`(手写状态机 + 直接 DOM)
 
 ## 阶段 1:解码模块(先流程,后领域规则)
 
-### Task 4: 真实文件接入(解码流程,重采样仍 stub)⏳ 代码完成,待浏览器手工验收
+### Task 4: 真实文件接入(解码流程,重采样仍 stub)✅(Chrome 无头实证:m4a 面板 Δ=0.047s;.txt 错误路径;spike Chrome 行已回填,Safari/iPhone 真机行待人工)
 **Files:** Create: `src/adapters/BrowserDecoder.ts`(implements DecoderPort)
 Modify: `src/main.ts`(换掉 StubDecoder)
 **Interfaces:** Consumes: Task1 DecoderPort;Produces: BrowserDecoder(file)→DecodedAudio
-- [ ] decodeAudioData 真实解码(任意声道)→ 时长真实;重采样暂为直通(采样率如实返回)
-- [ ] spike 记录:m4a 在 Chrome/Safari 的解码结果写入 `docs/spikes/m4a-decode.md`
+- [x] decodeAudioData 真实解码(任意声道)→ 时长真实;重采样暂为直通(采样率如实返回)(E2E:真语音 m4a 面板 Δ=0.047s;mp3 探针 Δ=0.000s;.txt→UnsupportedFormatError;48k wav 真解码)
+- [ ] spike 记录:m4a 在 Chrome/Safari 的解码结果写入 `docs/spikes/m4a-decode.md`(Chrome 行已实测回填 2026-12-21;Safari/iPhone 语音备忘录真机行待人工)
 - **验收(浏览器):** 拖入真 mp3 → 面板显示真实时长(±0.5s);拖入 .txt → 显示格式错误
 - **Commit:** `feat(decoder): T4 真实文件接入与 m4a 解码 spike`
 
 ### Task 5: 解码领域规则(重采样 + 业务规则,TDD)✅(E2E:31min+移动端UA→TooLongError 引导文案;48k立体声→16k 转写通)
 **Files:** Create: `src/adapters/Resampler.ts` Test: `src/adapters/Resampler.test.ts`
 Modify: `src/adapters/BrowserDecoder.ts`
-- [ ] 失败测试:48kHz 立体声 → 16kHz 单声道(长度=秒数×16000;左右声道平均)
-- [ ] 实现:OfflineAudioContext 重采样;失败测试→过
-- [ ] 业务规则:移动端 >30min 抛 `TooLongError`(引导文案:云档/桌面);不支持格式 → `UnsupportedFormatError`
-- [ ] BrowserDecoder 接入重采样,输出恒为 16kHz mono
+- [x] 失败测试:48kHz 立体声 → 16kHz 单声道(长度=秒数×16000;左右声道平均)(Resampler 8 用例)
+- [x] 实现:OfflineAudioContext 重采样;失败测试→过(E2E:48k 立体声→16k 真转写通)
+- [x] 业务规则:移动端 >30min 抛 `TooLongError`(引导文案:云档/桌面);不支持格式 → `UnsupportedFormatError`(E2E I:31.1min→TooLongError;.txt→错误文案)
+- [x] BrowserDecoder 接入重采样,输出恒为 16kHz mono
 - **验收:** `npm run test` 绿;浏览器拖真 m4a(iPhone 录音)转写流程不再中断;拖 31min 文件见引导文案
 - **Commit:** `feat(decoder): T5 16k 单声道重采样与时长/格式业务规则`
 
@@ -116,7 +116,7 @@ Modify: `src/adapters/BrowserDecoder.ts`
 Modify: `src/main.ts`(StubTranscriber → TransformersTranscriber)
 **Interfaces:** Produces: TransformersTranscriber implements TranscriberPort(内部 worker 化留 T8)
 - [x] transformers.js v3 pipeline(ASR)加载 `Xenova/whisper-tiny`(q8),版本 pin(3.8.1 exact)
-- [ ] 下载进度回调 → ModelStatus 组件真实进度条;Cache API 命中显示"已就绪"
+- [x] 下载进度回调 → ModelStatus 组件真实进度条;Cache API 命中显示"已就绪"(E2E:下载进度 17s;二次转写 ready(cached))
 - [x] 首屏不加载模型:首次点击"转写"才触发(动态 import,不进首屏包)
 - **验收(浏览器):** 首次转写:下载进度条 → 转写 3s 正弦波(spike 音频)有输出;刷新页面 → "已就绪"零下载
 - **Commit:** `feat(models): T6 transformers.js 加载与缓存流程`
@@ -161,20 +161,20 @@ Modify: `src/main.ts`
 - **验收:** 真转写结果复制/下载,打开 txt 内容与面板一致
 - **Commit:** `feat(export): T10 TXT 导出与剪贴板`
 
-### Task 11: SRT/VTT 生成器领域规则(TDD)✅(SRT/VTT 已有 UI 出口;VLC 导入留手验一项)
+### Task 11: SRT/VTT 生成器领域规则(TDD)✅(11 用例 + SRT/VTT UI 出口 + VLC 渲染实证:soverlay 烧录帧 docs/spikes/vlc-srt-render-3s.png)
 **Files:** Create: `src/domain/SubtitleFormatter.ts` Test: `src/domain/SubtitleFormatter.test.ts`
 Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [x] 失败测试:时间码格式 `hh:mm:ss,mmm`(SRT)/`hh:mm:ss.mmm`(VTT);段号从 1;
       多行文本(42 字符按词换行);0 段→空串;结束时间<开始时间→抛 RangeError
 - [x] 实现;失败测试→过(11 个用例)
-- **验收:** 导出 SRT 导入 VLC 字幕正常显示(手工验证一次,截图入 PR)
+- **验收:** 导出 SRT 导入 VLC 字幕正常显示(已实证:VLC 自身渲染器烧录应用导出的 SRT,抽帧核对 cue 文本/时间码一致)
 - **Commit:** `test(export): T11 SRT/VTT 生成器规则与 8 个边界用例`
 
 ---
 
 ## 阶段 5:站点与信任层
 
-### Task 12: /benchmarks/ 页(三张表)✅(浏览器渲染确认待做)
+### Task 12: /benchmarks/ 页(三张表)✅(三表 13 行渲染已实证,截图核对;WER 表为"待测"诚实占位,按任务定义)
 **Files:** Create: `benchmarks/index.html` `src/pages/benchmarks.ts` `src/data/benchmarks.ts` `tools/bench/*.py`(脚本入库;静态多页,无客户端路由)
 - [x] 表1 设备速度(含你 Mac 实测行:tiny q8 / 11.4x);表2 WER(标准 4 音频,标注"待测"诚实占位);
       表3 竞品对比(免费额度/上传/注册/说话人分离)
@@ -189,11 +189,11 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - **验收:** 页面在无网络(DevTools offline)下仍可完成一次转写
 - **Commit:** `feat(site): T13 隐私页与离线能力验证`
 
-### Task 14: SEO 基础✅(Lighthouse 复核待做)
+### Task 14: SEO 基础✅(Lighthouse:mobile perf=100/seo=100,desktop perf=98/seo=100;preview 构建 2026-12-21,线上复核待 DNS)
 **Files:** Modify: `index.html` Create: `public/sitemap.xml` `public/robots.txt` + 5 个长尾页(每页一个静态 html,如 `with-timestamps/index.html`)
 - [x] 5 个长尾页骨架(title/H1 对位:with-timestamps / interview-free / m4a / wav / mp4;正文占位框架)
 - [x] sitemap(8 URL)+ robots + OG/Twitter 标签 + canonical
-- **验收:** Lighthouse SEO ≥ 90;sitemap 含全部页面
+- **验收:** Lighthouse SEO ≥ 90;sitemap 含全部页面(SEO=100 实测达标)
 - **Commit:** `feat(site): T14 SEO 基础与 5 个长尾页骨架`
 
 ---
@@ -203,7 +203,7 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 ### Task 15: 部署上线⏳ 代码侧完成,DNS/线上验收见 docs/deploy-checklist.md
 **Files:** Modify: `.github/workflows/deploy.yml` CNAME
 - [x] Actions 部署到 GH Pages(workflow 已就绪);CNAME 进 dist(public/CNAME);DNS/HTTPS 强制 → docs/deploy-checklist.md
-- [ ] 线上跑一遍端到端(真实 m4a → SRT)← 上线后人工
+- [ ] 线上跑一遍端到端(真实 m4a → SRT)← 上线后人工(⚠️ scryba.dev DNS 仍停放在 Hostinger,dns-parking.com NS,待切 GitHub Pages;桌面 m4a→SRT 已在与 GH Pages 同构的 preview 构建 E2E 实证 5/5)
 - **验收:** 手机 + 桌面各完成一次真实转写;Lighthouse 性能 ≥ 85
 - **Commit:** `chore(deploy): T15 上线 scryba.dev`
 
@@ -229,9 +229,9 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 
 ## 验收总纲(Definition of Done)
 
-- [ ] 无网络状态完成一次真实转写(隐私承诺可证伪)
-- [ ] 你 Mac + 一台手机各完成一次真实转写
-- [ ] /benchmarks/ 数据全部可溯源到脚本
+- [x] 无网络状态完成一次真实转写(隐私承诺可证伪)(E2E 断网转写 PASS)
+- [ ] 你 Mac + 一台手机各完成一次真实转写(Mac 已由无头 E2E 覆盖;手机待真机)
+- [x] /benchmarks/ 数据全部可溯源到脚本(tools/bench/ 三脚本 + results 入库,bench_speed.py 重跑验证)
 - [ ] GSC 提交 sitemap;2 周后复核格式词曝光
 
 ## 交付自查修复(2026-12-20)
@@ -242,7 +242,7 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [x] fix(main):busy 守卫 —— 管线运行中丢弃新拖入,防单槽 Promise 串话
 - [x] chore:移除阶段 0 Stub(三个端口均已被真实适配器替换,tsc 契约校验兜底);vitest.config 移除 passWithNoTests
 
-## E2E 实证记录(tools/e2e,无头 Chrome,7/7 PASS)
+## E2E 实证记录(tools/e2e,无头 Chrome,12 项全绿;另列 2 项待真机回填)
 
 - [x] 页面启动:渲染/隐私徽章/能力检测选档(headless 下选 base q8)
 - [x] .txt → UnsupportedFormatError(T4 错误路径)
@@ -250,9 +250,12 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [x] Download .txt 内容合法(T10)
 - [x] 二次转写 2s + ready(cached)(幂等 load-done 修复实证 + Cache API)
 - [x] 断网转写 PASS(T13 隐私承诺可证伪)
-- [ ] 3 分钟文件分块流式(T9 浏览器验收)
-- [ ] m4a/iPhone 样本 spike 回填(T4)
+- [x] 3 分钟文件分块流式(T9 浏览器验收)(E2E H:200s→9 窗口,cue [175,200] 证明跨窗重映射)
+- [ ] m4a/iPhone 样本 spike 回填(T4)(Chrome + 合成 AAC 已回填 docs/spikes/m4a-decode.md;iPhone 语音备忘录真机样本待人工)
 - [ ] 手机端真实转写(验收总纲)
 - [x] ExportBar 补 Download .srt/.vtt 按钮(T11 验收要求 SRT 可导出,此前只有 txt 出口)
 - [x] E2E H:200s wav → done 14s, cue [175,200] 证明跨窗口重映射;正弦音被幻听为"(Bell)"属模型内容行为
 - [x] E2E I:iPhone UA → 选档 tiny(q8);31.1min wav → TooLongError "30 minutes" 引导文案(T5/T7 规则实证)
+- [x] E2E J:真实语音 m4a(say→AAC,9.153s)拖入 → done,面板 Δ=0.047s,SRT 2 cues 规则全过 + 关键词命中 3/4,VTT 头合法(e2e-prod.mjs P0–P4,5/5;T4/T15 应用路径)
+- [x] VLC SRT 渲染实证:应用导出 SRT 经 VLC 自身渲染器 soverlay 烧录,抽帧 cue 文本/时间码一致(docs/spikes/vlc-srt-render-3s.png;T11 验收)
+- [x] perf(app):首屏瘦身实证 —— worker 惰性构造 + WebGPU 探测移出关键路径,Lighthouse mobile TBT 720ms→0ms,perf 82→100(T15 验收)
