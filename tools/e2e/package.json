@@ -1,0 +1,15 @@
+{
+  "name": "e2e",
+  "version": "1.0.0",
+  "description": "覆盖:页面启动 / 格式错误路径 / 48kHz 立体声 wav → 16k mono 真转写 / TXT 导出 / 二次转写缓存路径(幂等 load-done 修复)/ **断网转写(隐私承诺)** / 控制台零错误。",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}
