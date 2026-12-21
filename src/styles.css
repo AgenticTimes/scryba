@@ -334,3 +334,63 @@ td .pending {
   color: var(--accent);
   font-size: 1.1rem;
 }
+
+
+/* ——— SEO:首页静态正文与内链(置于 #app 外,JS 不清除) ——— */
+
+.app-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.seo-content {
+  width: 100%;
+  max-width: 36rem;
+  margin-top: 3rem;
+  text-align: left;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.seo-content h2 {
+  font-size: 1.05rem;
+  color: var(--text);
+  margin: 1.75rem 0 0.5rem;
+}
+
+.seo-content ul,
+.seo-content ol {
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.seo-content strong {
+  color: var(--text);
+}
+
+.link-list a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.link-list a:hover {
+  text-decoration: underline;
+}
+
+body > .footer {
+  margin: 2.5rem 0 1.5rem;
+}
+
+body > .footer a {
+  color: var(--text-faint);
+  text-decoration: none;
+}
+
+body > .footer a:hover {
+  color: var(--accent);
+}

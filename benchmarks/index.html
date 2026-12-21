@@ -4,11 +4,42 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="scryba benchmarks: in-browser Whisper speed (realtime factor), WER methodology, and honest competitor comparison." />
+    <link rel="canonical" href="https://scryba.dev/benchmarks/" />
     <title>Benchmarks — scryba</title>
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <main class="page page--left">
+      <h1 class="title">Benchmarks<span class="title-accent">.dev</span></h1>
+      <p class="tagline">All numbers reproducible — scripts in <code>tools/bench/</code>. No made-up data.</p>
+
+      <h2>1 · Device speed</h2>
+      <p class="method">realtime factor = audio duration ÷ transcribe time. Engine: transformers.js
+        3.8.1 (locked). Measured <span id="measured-at">…</span>.</p>
+      <div id="speed"></div>
+
+      <h2>2 · Word Error Rate</h2>
+      <p class="method">WER via <code>tools/bench/bench_wer.py</code> (JiWER) against 4 standard
+        clips. Pending until measured.</p>
+      <div id="wer"></div>
+
+      <h2>3 · vs. competitors</h2>
+      <p class="method">Qualitative comparison, check each vendor's pricing page for numbers.</p>
+      <div id="competitors"></div>
+
+      <h2>Method</h2>
+      <ul class="method-list">
+        <li>Speed: in-browser <code>performance.now()</code> around a single
+          <code>transcribe()</code> call, model pre-loaded; results JSON in
+          <code>tools/bench/results/</code>, table regenerable via
+          <code>tools/bench/bench_speed.py</code>.</li>
+        <li>WER: reference transcripts hand-checked; hypothesis from this app's TXT export;
+          scoring via JiWER (strict).</li>
+        <li>Versions locked: @huggingface/transformers 3.8.1, q8 dtype, same clips across devices.</li>
+      </ul>
+
+      <footer class="footer"><a href="/">← back to scryba</a> · <a href="/privacy/">privacy</a></footer>
+    </main>
     <script type="module" src="/src/pages/benchmarks.ts"></script>
   </body>
 </html>

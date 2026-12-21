@@ -262,3 +262,13 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [x] E2E K:窗口进度 k/n —— 200s→8 窗,1/8→8/8(96 样本单调,done 后隐藏)(MP-2;同时纠正历史"9 窗口"笔误,planChunks 30s 窗/25s 步进真值即 8)
 - [x] E2E L:加载全程反馈 —— 首载脉动"loading…"→确定条(352 观测,爬升至 100%)→脉动"initializing…";reload 缓存路径脉动、零确定条、badge ready(cached);附带修复 T6 单调钳制锁死 100% 隐藏 bug(插桩实证 4170/4170 事件全 1)与 reload 后 badge 误标 downloaded(MP-3/MP-4)
 - [x] SEO 静态正文:首页首轮 HTML 含 h1/tagline(此前 body 空壳,内容全靠 JS 生成);main.ts 清空 #app 重建接管防重复;E2E 11/11 回归,Lighthouse perf=100/seo=100/FCP 0.9s 不变(待上线后 GSC「网址检查」验证抓取 HTML 含正文)
+
+## SEO Starter Guide 审计落地(2026-12)
+
+- [x] 首页静态正文区(features/how-it-works)进 HTML,#app 外 —— JS 接管后仍在,爬虫首轮可见
+- [x] 首页内链 0 → 9(5 长尾 + benchmarks + privacy);guide "Link to relevant resources"
+- [x] privacy 页全静态化(0 script);benchmarks 骨架静态化(标题/方法论静态,表格走数据源)
+- [x] 长尾页互链(Related);PrivacyBadge 组件退役(改静态 <a>)
+- [x] E2E 9/9 回归 PASS(首页结构变更后)
+- ⬜ 不做:meta keywords(指南明确 Google 不用)、关键词堆砌
+- ⬜ 待办:发布外链(PH/HN/Reddit,docs/launch/)、结构化数据(增强项,Backlog)

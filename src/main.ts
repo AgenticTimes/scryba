@@ -8,7 +8,6 @@ import type { ModelId } from "./domain/types";
 import { createDropZone } from "./components/DropZone";
 import { createExportBar } from "./components/ExportBar";
 import { createModelStatus } from "./components/ModelStatus";
-import { createPrivacyBadge } from "./components/PrivacyBadge";
 import { createTranscriptPanel } from "./components/TranscriptPanel";
 
 type State = "idle" | "decoding" | "loading-model" | "transcribing" | "done" | "error";
@@ -24,18 +23,6 @@ const app = document.querySelector<HTMLDivElement>("#app");
 if (!app) throw new Error("#app root not found");
 
 // ——— 页面结构 ———
-const title = document.createElement("h1");
-title.className = "title";
-title.append("scryba");
-const accent = document.createElement("span");
-accent.className = "title-accent";
-accent.textContent = ".dev";
-title.append(accent);
-
-const tagline = document.createElement("p");
-tagline.className = "tagline";
-tagline.textContent = "Private transcription — audio never leaves your browser.";
-
 const statusEl = document.createElement("p");
 statusEl.className = "status";
 statusEl.dataset.testid = "status";
@@ -45,8 +32,6 @@ statusEl.textContent = "state: idle";
 // 首帧占位 tiny,探测完成后按设备落档并刷新 ModelStatus
 const modelOverride = parseModelOverride(new URLSearchParams(location.search).get("model"));
 let activeModel: ModelId = modelOverride ?? "tiny";
-
-const privacyBadge = createPrivacyBadge();
 
 const modelStatus = createModelStatus();
 modelStatus.setModel(`${activeModel} (q8)`);
@@ -67,25 +52,9 @@ const noticeEl = document.createElement("p");
 noticeEl.className = "notice";
 noticeEl.hidden = true;
 
-const footer = document.createElement("footer");
-footer.className = "footer";
-footer.textContent = "T6 real engine (whisper-tiny q8) · runs 100% in your browser";
-
-app.classList.add("page");
-app.replaceChildren(); // 静态 SEO 正文(index.html)由 JS 接管重建同样内容 —— 避免重复渲染
-app.append(
-  title,
-  tagline,
-  privacyBadge,
-  statusEl,
-  modelStatus.el,
-  dropzone,
-  panel.el,
-  exportBar.el,
-  errorEl,
-  noticeEl,
-  footer
-);
+app.classList.add("app-stack"); // 页面骨架(标题/正文/页脚)已是静态 HTML
+app.replaceChildren(); // 只接管交互区;标题/正文/页脚为静态 HTML(单一来源,JS 不再重建)
+app.append(statusEl, modelStatus.el, dropzone, panel.el, exportBar.el, errorEl, noticeEl);
 
 // ——— 状态机 ———
 function setState(next: State): void {

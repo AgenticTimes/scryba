@@ -16,13 +16,43 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <!-- 静态正文:Google 首轮抓取的 HTML 即含完整标题/标语(此前 body 为空壳,内容全靠 JS 生成);
-         JS 启动后由 main.ts 清空 #app 重建同样内容接管,避免重复 -->
-    <div id="app">
+    <main class="page">
       <h1 class="title">scryba<span class="title-accent">.dev</span></h1>
       <p class="tagline">Private transcription — audio never leaves your browser.</p>
-      <noscript><p class="status">JavaScript is required for local in-browser transcription.</p></noscript>
-    </div>
+      <a class="privacy-badge" data-testid="privacy-badge" href="/privacy/"><span aria-hidden="true">🔒</span> Audio never leaves your browser</a>
+      <div id="app" class="app-stack">
+        <noscript><p class="status">JavaScript is required for local in-browser transcription.</p></noscript>
+      </div>
+      <!-- SEO 正文 + 内链:置于 #app 外,JS 接管后依然存在(指南:Google 与用户看到同样内容) -->
+      <section class="seo-content">
+        <h2>Free unlimited speech-to-text, 100% in your browser</h2>
+        <p>scryba runs the Whisper speech recognition model <strong>locally in your browser tab</strong>.
+          Drop an audio file — mp3, m4a (iPhone voice memos), wav, ogg or flac — and get a timestamped
+          transcript. Nothing is uploaded: decoding and inference happen on your device, and after the
+          one-time model download the whole pipeline even works offline.</p>
+        <ul>
+          <li><strong>Zero upload</strong> — your recordings never leave the device</li>
+          <li><strong>No account</strong> — no sign-up, no email, no telemetry</li>
+          <li><strong>Unlimited &amp; free</strong> — local inference has no server costs</li>
+          <li><strong>Subtitle-ready exports</strong> — TXT with timestamps, SRT and VTT</li>
+        </ul>
+        <h2>Popular formats</h2>
+        <ul class="link-list">
+          <li><a href="/with-timestamps/">Free transcript with timestamps</a></li>
+          <li><a href="/interview-free/">Transcribe interviews for free</a></li>
+          <li><a href="/m4a/">Transcribe m4a (iPhone voice memos)</a></li>
+          <li><a href="/wav/">Transcribe wav to text</a></li>
+          <li><a href="/mp4/">Transcribe mp4 audio</a></li>
+        </ul>
+        <h2>How it works</h2>
+        <ol>
+          <li>Drop an audio file — your browser decodes it to 16 kHz mono locally.</li>
+          <li>The Whisper model (tiny / base / small, quantized) runs inside a Web Worker, keeping the page responsive.</li>
+          <li>Long recordings are processed in overlapping 30-second windows; export TXT, SRT or VTT.</li>
+        </ol>
+      </section>
+      <footer class="footer"><a href="/benchmarks/">Benchmarks</a> · <a href="/privacy/">Privacy</a> · <a href="/">scryba.dev</a></footer>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
