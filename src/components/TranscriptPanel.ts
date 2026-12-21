@@ -8,6 +8,7 @@ export interface TranscriptPanel {
   el: HTMLElement;
   clear(): void;
   showProgress(ratio: number): void;
+  showWindowProgress(index: number, total: number): void;
   addSegment(segment: Segment): void;
   showTranscript(transcript: Transcript): void;
 }
@@ -31,10 +32,17 @@ export function createTranscriptPanel(): TranscriptPanel {
   const list = document.createElement("ol");
   list.className = "segments";
 
+  // MP-2:窗口进度独立行 —— 与 showProgress/addSegment 的互斥显示解耦(D3),
+  // 避免每窗口"进度条↔段落"来回闪烁
+  const windowProgress = document.createElement("p");
+  windowProgress.className = "window-progress";
+  windowProgress.dataset.testid = "window-progress";
+  windowProgress.hidden = true;
+
   const meta = document.createElement("p");
   meta.className = "panel-meta";
 
-  el.append(progress, list, meta);
+  el.append(progress, windowProgress, list, meta);
 
   return {
     el,
@@ -43,11 +51,17 @@ export function createTranscriptPanel(): TranscriptPanel {
       meta.textContent = "";
       bar.style.width = "0%";
       progress.hidden = true;
+      windowProgress.hidden = true;
     },
     showProgress(ratio: number) {
       el.hidden = false;
       progress.hidden = false;
       bar.style.width = `${Math.round(Math.min(Math.max(ratio, 0), 1) * 100)}%`;
+    },
+    showWindowProgress(index: number, total: number) {
+      el.hidden = false;
+      windowProgress.textContent = `窗口 ${index}/${total}`;
+      windowProgress.hidden = false;
     },
     addSegment(segment: Segment) {
       el.hidden = false;
@@ -65,6 +79,7 @@ export function createTranscriptPanel(): TranscriptPanel {
     showTranscript(transcript: Transcript) {
       el.hidden = false;
       progress.hidden = true;
+      windowProgress.hidden = true;
       meta.textContent =
         `language: ${transcript.language} · duration: ${fmtSec(transcript.durationSec)} · ` +
         `segments: ${transcript.segments.length}`;

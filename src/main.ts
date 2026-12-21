@@ -114,8 +114,10 @@ async function handleFile(file: File): Promise<void> {
     modelStatus.ready(transcriber.lastLoadWasCached); // 缓存命中 → "已就绪"零下载
 
     setState("transcribing");
-    const transcript = await transcriber.transcribe(audio, (segment) =>
-      panel.addSegment(segment)
+    const transcript = await transcriber.transcribe(
+      audio,
+      (segment) => panel.addSegment(segment),
+      (index, total) => panel.showWindowProgress(index, total)
     );
     panel.showTranscript(transcript);
     exportBar.enable(transcript);
