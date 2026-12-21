@@ -54,11 +54,13 @@ Vite + TypeScript(无 UI 框架,vanilla DOM + 手写状态机)。
 
 ## License
 
-**MIT-NC**(MIT Non-Commercial 自定义变体,非 SPDX 标准许可证):
+**scryba Non-Commercial License(MIT-NC v2)** —— 基于 [PolyForm Noncommercial 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0)(SPDX 唯一收录的非商业许可证)改写:
 
-- ✅ 允许:个人 / 教育 / 研究 / 非营利使用、修改、分发(保留版权声明)
-- ❌ 禁止:任何商业用途(售卖、收费授权、并入付费产品/服务)
-- ❌ 特别排除:Anthropic PBC 及其关联方(含承包商/继承方)以任何目的使用、复制或训练模型
+- ✅ 允许:非商业用途(个人 / 教育 / 研究 / 非营利)使用、修改、分发
+- ❌ 禁止:商业用途(PolyForm 定义:`primarily intended for or directed toward commercial advantage or monetary compensation`)
+- ❌ 禁止:用于训练 / 微调 / 蒸馏 / 评测任何机器学习模型(不限商业与否)
+- ❌ 特别排除:Anthropic P.B.C. 及其关联方,任何用途(含非商业)
+- 违约自动终止;保留 fair use 等法定权利;公开托管/展示不授予权利
 - Whisper 模型与 transformers.js 遵循其自身 license
 
-完整条款见 [LICENSE](LICENSE)。
+完整条款见 [LICENSE](LICENSE)。注:MIT-NC 非 SPDX 识别码,依赖方请以 LICENSE 文件为准。

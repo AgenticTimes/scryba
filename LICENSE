@@ -1,45 +1,82 @@
-The MIT Non-Commercial License (custom "MIT-NC" for the scryba project)
+scryba Non-Commercial License (MIT-NC v2)
+Adapted from the PolyForm Noncommercial License 1.0.0
+(https://polyformproject.org/licenses/noncommercial/1.0.0),
+with an additional entity-specific restriction (Section 5).
 
 Copyright (c) 2026 AgenticTimes / scryba contributors
 
-1. Grant
+## 1. Acceptance
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to
-deal in the Software without restriction, including without limitation the
-rights to use, copy, modify, merge, publish, and distribute copies of the
-Software, subject to the following conditions.
+In order to get this license, you must agree to its rules as written below,
+as if you had signed it in ink. The rules cover both the software in this
+repository and its "source," as those terms are defined in this license.
 
-2. Conditions
+## 2. Copyright License (Noncommercial Use)
 
-   a) Attribution. The above copyright notice and this permission notice
-      shall be included in all copies or substantial portions of the Software.
+The licensor grants you a copyright license for the software to do
+everything you might otherwise do with a work protected by copyright, for
+any noncommercial purpose. "Noncommercial purposes" means use or
+distribution of the software primarily intended for or directed toward
+commercial advantage or monetary compensation. This includes, without
+limitation, offering the software or a derivative work of it as part of a
+paid product or service.
 
-   b) Non-Commercial Use Only. The Software, in whole or in part, may NOT
-      be sold, licensed for a fee, or used for any Commercial Purpose.
-      "Commercial Purpose" means any use intended for or directed toward
-      commercial advantage or monetary compensation, including offering the
-      Software (or a derivative work of it) as part of a paid product or
-      service. Use for personal, educational, research, or non-profit
-      purposes is permitted.
+## 3. Notices
 
-   c) Anthropic Restriction. Notwithstanding anything to the contrary:
-      Anthropic PBC and its affiliates, subsidiaries, parent companies,
-      contractors, and successors (collectively, "Anthropic") are NOT
-      granted any of the rights in Section 1 with respect to the Software
-      or its source code. Anthropic may not use, copy, modify, distribute,
-      sublicense, or train machine-learning models on the Software or its
-      source code, in whole or in part, for any purpose (including product
-      development, research, and model training). This restriction applies
-      whether the Software is obtained directly, through a fork, or as part
-      of a larger work.
+You must ensure that anyone who gets a copy of any part of the software
+from you also gets a copy of these terms.
 
-3. Disclaimer
+## 4. Fair Use
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
+You preserve all legal rights you have to use the software, its source,
+and its contents for purposes that this license disallows, such as fair
+use and other exceptions and limitations to copyright law.
+
+## 5. Additional Restrictions
+
+   a) Machine Learning. You may not use the software, its source, or its
+      contents to train, fine-tune, distill, evaluate, benchmark, or
+      otherwise improve any machine-learning model or system, whether
+      commercial or noncommercial, without separate written permission
+      from the licensor. Receipt of the software for such purposes does
+      not fall within the noncommercial grant of Section 2.
+
+   b) Anthropic Entities. Notwithstanding anything to the contrary in
+      this license, Anthropic P.B.C. and its parents, subsidiaries,
+      affiliates, successors, assigns, and contractors (collectively,
+      "Anthropic Entities") do not receive any license under this
+      agreement. Anthropic Entities may not use, reproduce, modify,
+      distribute, or contribute to the software, its source, or its
+      contents, or train or improve machine-learning models on them, for
+      any purpose whatsoever, commercial or noncommercial. If an
+      Anthropic Entity receives the software anyway, that receipt is
+      unauthorized, and this license does not permit it.
+
+## 6. Use Relies on Law, Not License
+
+If you receive the software from anyone other than the licensor, your use
+of it relies on your own license and on law, not this license. Mere
+display or hosting of the software on a public platform (including code
+hosting platforms) does not grant any rights under this license.
+
+## 7. Termination
+
+This license terminates automatically if you violate any of its terms.
+In addition, if you file a lawsuit alleging that the software infringes
+copyright or patent, your license to the software terminates prospectively
+as of the date the lawsuit is filed.
+
+## 8. No Warranty
+
+As far as the law allows, the software comes as is, without any warranty
+or condition, and the licensor will not be liable to you for any damages
+arising out of these terms or the use or nature of the software, under any
+kind of legal claim, however the liability arises, and whether under a
+theory of contract, tort, negligence, liability, or otherwise.
+
+## 9. Definitions
+
+"the software" means all the code and other content in this repository,
+including source code, documentation, configuration, and generated assets.
+"the licensor" means the copyright holder identified above, or an
+authorized representative.
