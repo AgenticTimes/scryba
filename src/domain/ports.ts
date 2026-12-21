@@ -18,13 +18,15 @@ export interface DecoderPort {
 /**
  * 转写端口:模型加载与推理。
  * load 幂等:重复调用若已加载直接返回;onProgress 报模型下载进度 0~1。
- * transcribe 流式产出段落(onSegment),最终 resolve 完整 Transcript。
+ * transcribe 流式产出段落(onSegment),每窗口推理开始前上报窗口进度
+ * onWindowProgress(index, total)(1-based),最终 resolve 完整 Transcript。
  */
 export interface TranscriberPort {
   load(model: ModelId, onProgress?: (ratio: number) => void): Promise<void>;
   transcribe(
     audio: DecodedAudio,
-    onSegment?: (segment: Segment) => void
+    onSegment?: (segment: Segment) => void,
+    onWindowProgress?: (index: number, total: number) => void
   ): Promise<Transcript>;
 }
 

@@ -19,6 +19,7 @@ type WorkerOutbound =
   | { type: "progress"; ratio: number }
   | { type: "load-done"; cached: boolean }
   | { type: "segment"; segment: Segment }
+  | { type: "window-progress"; index: number; total: number }
   | { type: "result"; transcript: Transcript }
   | { type: "downgraded"; notice: string }
   | { type: "error"; phase: "load" | "transcribe"; message: string };
@@ -27,6 +28,7 @@ export class TransformersTranscriber implements TranscriberPort {
   private worker?: Worker; // 惰性构造:871KB 引擎包不进首屏(首次 load 才起 worker,T15 TBT)
   private progressCb?: (ratio: number) => void;
   private segmentCb?: (segment: Segment) => void;
+  private windowCb?: (index: number, total: number) => void;
   private loadResolve?: () => void;
   private loadReject?: (err: Error) => void;
   private transcribeResolve?: (t: Transcript) => void;
@@ -64,6 +66,9 @@ export class TransformersTranscriber implements TranscriberPort {
       case "segment":
         this.segmentCb?.(msg.segment);
         break;
+      case "window-progress":
+        this.windowCb?.(msg.index, msg.total);
+        break;
       case "result":
         this.transcribeResolve?.(msg.transcript);
         break;
@@ -93,9 +98,11 @@ export class TransformersTranscriber implements TranscriberPort {
 
   async transcribe(
     audio: DecodedAudio,
-    onSegment?: (segment: Segment) => void
+    onSegment?: (segment: Segment) => void,
+    onWindowProgress?: (index: number, total: number) => void
   ): Promise<Transcript> {
     this.segmentCb = onSegment;
+    this.windowCb = onWindowProgress;
     this.lastDowngradeNotice = null;
     return new Promise<Transcript>((resolve, reject) => {
       this.transcribeResolve = resolve;

@@ -8,6 +8,7 @@
  *   { type: "progress"; ratio: number }
  *   { type: "load-done"; cached: boolean }
  *   { type: "segment"; segment: Segment }
+ *   { type: "window-progress"; index: number; total: number }   // 每窗口推理开始前上报(1-based)
  *   { type: "result"; transcript: Transcript }
  *   { type: "error"; phase: "load" | "transcribe"; message: string }
  *   { type: "downgraded"; notice: string }
@@ -142,11 +143,12 @@ async function transcribe(pcm: Float32Array, durationSec: number): Promise<void>
   let merged: Segment[] = [];
   const reported = new Set<Segment>(); // 引用级差集:sorted insert 可能插在旧段之前,slice(before) 会错报
 
-  for (const window of plan) {
+  for (const [i, window] of plan.entries()) {
     const from = Math.floor(window.start * SAMPLE_RATE);
     const to = Math.floor(window.end * SAMPLE_RATE);
     const slice = pcm.slice(from, to);
 
+    report({ type: "window-progress", index: i + 1, total: plan.length });
     const output = await transcribeWindow(slice);
     const local = outputToSegments(output, window.end - window.start);
     const global = local
