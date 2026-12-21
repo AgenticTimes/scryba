@@ -72,6 +72,7 @@ footer.className = "footer";
 footer.textContent = "T6 real engine (whisper-tiny q8) · runs 100% in your browser";
 
 app.classList.add("page");
+app.replaceChildren(); // 静态 SEO 正文(index.html)由 JS 接管重建同样内容 —— 避免重复渲染
 app.append(
   title,
   tagline,

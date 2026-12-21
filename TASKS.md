@@ -242,7 +242,7 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [x] fix(main):busy 守卫 —— 管线运行中丢弃新拖入,防单槽 Promise 串话
 - [x] chore:移除阶段 0 Stub(三个端口均已被真实适配器替换,tsc 契约校验兜底);vitest.config 移除 passWithNoTests
 
-## E2E 实证记录(tools/e2e,无头 Chrome,15 项全绿;另列 2 项待真机回填)
+## E2E 实证记录(tools/e2e,无头 Chrome,16 项全绿;另列 2 项待真机回填)
 
 - [x] 页面启动:渲染/隐私徽章/能力检测选档(headless 下选 base q8)
 - [x] .txt → UnsupportedFormatError(T4 错误路径)
@@ -261,3 +261,4 @@ Modify: `RealExporter.ts`(toSrt/toVtt 换真)
 - [x] perf(app):首屏瘦身实证 —— worker 惰性构造 + WebGPU 探测移出关键路径,Lighthouse mobile TBT 720ms→0ms,perf 82→100(T15 验收)
 - [x] E2E K:窗口进度 k/n —— 200s→8 窗,1/8→8/8(96 样本单调,done 后隐藏)(MP-2;同时纠正历史"9 窗口"笔误,planChunks 30s 窗/25s 步进真值即 8)
 - [x] E2E L:加载全程反馈 —— 首载脉动"loading…"→确定条(352 观测,爬升至 100%)→脉动"initializing…";reload 缓存路径脉动、零确定条、badge ready(cached);附带修复 T6 单调钳制锁死 100% 隐藏 bug(插桩实证 4170/4170 事件全 1)与 reload 后 badge 误标 downloaded(MP-3/MP-4)
+- [x] SEO 静态正文:首页首轮 HTML 含 h1/tagline(此前 body 空壳,内容全靠 JS 生成);main.ts 清空 #app 重建接管防重复;E2E 11/11 回归,Lighthouse perf=100/seo=100/FCP 0.9s 不变(待上线后 GSC「网址检查」验证抓取 HTML 含正文)

@@ -15,7 +15,13 @@
     <link rel="stylesheet" href="/src/styles.css" />
   </head>
   <body>
-    <div id="app"></div>
+    <!-- 静态正文:Google 首轮抓取的 HTML 即含完整标题/标语(此前 body 为空壳,内容全靠 JS 生成);
+         JS 启动后由 main.ts 清空 #app 重建同样内容接管,避免重复 -->
+    <div id="app">
+      <h1 class="title">scryba<span class="title-accent">.dev</span></h1>
+      <p class="tagline">Private transcription — audio never leaves your browser.</p>
+      <noscript><p class="status">JavaScript is required for local in-browser transcription.</p></noscript>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
